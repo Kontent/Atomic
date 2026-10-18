@@ -95,6 +95,8 @@ $killgenerator				= $this->params->get('killgenerator');
 $loadfavicons				= $this->params->get('loadfavicons');
 $loadbsicons				= $this->params->get('loadbsicons');
 $logo						= htmlspecialchars((string) $this->params->get('logo'), ENT_QUOTES, 'UTF-8');
+$logoalt					= htmlspecialchars((string) $this->params->get('logoalt', ''), ENT_QUOTES, 'UTF-8');
+$cachebusting				= (int) $this->params->get('cachebusting', 0);
 $scrollreveal				= $this->params->get('scrollreveal');
 // double_encode=false: stored entities like &copy; keep rendering (back-compat); tags still neutralized
 $sitedescription			= htmlspecialchars((string) $this->params->get('sitedescription'), ENT_QUOTES, 'UTF-8', false);
@@ -478,7 +480,11 @@ if ($customjs == 1) {
 		<link rel="stylesheet" href="<?php echo $root; ?>/media/templates/site/atomic/css/atomic.min.css">
 		<?php endif; ?>
 		<?php if ($customcssfile == 1) : ?>
-		<link rel="stylesheet" href="<?php echo $root; ?>/templates/atomic/css/template.css">
+		<?php
+			$templateCssPath = JPATH_ROOT . '/templates/atomic/css/template.css';
+			$templateCssVer  = ($cachebusting == 1 && is_file($templateCssPath)) ? '?v=' . filemtime($templateCssPath) : '';
+		?>
+		<link rel="stylesheet" href="<?php echo $root; ?>/templates/atomic/css/template.css<?php echo $templateCssVer; ?>">
 		<?php endif; ?>
 
 		<?php // Fallback for lazy-loaded stylesheets when JavaScript is disabled ?>
@@ -644,7 +650,7 @@ $defaultBodyClass = 'site ' . $option . ' ' . $wrapper . ' view-' . $view
 				  <div id="logo" class="flex-shrink-0">
 					<a href="<?= $this->baseurl ?>">
 					  <img src="<?= $this->baseurl . '/' . $logo ?>"
-						   alt="<?= $sitetitle ?>"
+						   alt="<?= $logoalt !== '' ? $logoalt : $sitetitle ?>"
 						   loading="eager" decoding="async" fetchpriority="high" />
 					</a>
 				  </div>
@@ -699,7 +705,7 @@ $defaultBodyClass = 'site ' . $option . ' ' . $wrapper . ' view-' . $view
 				  <div id="logo" class="flex-shrink-0">
 					<a href="<?= $this->baseurl ?>">
 					  <img src="<?= $this->baseurl . '/' . $logo ?>"
-						   alt="<?= $sitetitle ?>"
+						   alt="<?= $logoalt !== '' ? $logoalt : $sitetitle ?>"
 						   loading="eager" decoding="async" fetchpriority="high" />
 					</a>
 				  </div>

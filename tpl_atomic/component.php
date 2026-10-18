@@ -70,6 +70,7 @@ $codebeforehead   = $this->params->get('codebeforehead');
 $atomicjs         = $this->params->get('atomicjs', 0);
 $atomicstyles     = $this->params->get('atomicstyles', 0);
 $customcssfile    = $this->params->get('customcssfile');
+$cachebusting     = (int) $this->params->get('cachebusting', 0);
 $customjs         = $this->params->get('customjs');
 $fluidcontainer   = $this->params->get('fluidcontainer');
 $fontawesome      = $this->params->get('fontawesome');
@@ -334,7 +335,11 @@ if ($customjs == 1) {
 		<link rel="stylesheet" href="<?php echo $root; ?>/media/templates/site/atomic/css/atomic.min.css">
 		<?php endif; ?>
 		<?php if ($customcssfile == 1) : ?>
-		<link rel="stylesheet" href="<?php echo $root; ?>/templates/atomic/css/template.css">
+		<?php
+			$templateCssPath = JPATH_ROOT . '/templates/atomic/css/template.css';
+			$templateCssVer  = ($cachebusting == 1 && is_file($templateCssPath)) ? '?v=' . filemtime($templateCssPath) : '';
+		?>
+		<link rel="stylesheet" href="<?php echo $root; ?>/templates/atomic/css/template.css<?php echo $templateCssVer; ?>">
 		<?php endif; ?>
 
 		<?php // Fallback for lazy-loaded stylesheets when JavaScript is disabled ?>

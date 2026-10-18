@@ -117,6 +117,11 @@
 				<option value="1">TPL_ATOMIC_YES</option>
 			</field>
 
+			<field name="cachebusting" type="radio" class="btn-group btn-group-yesno" default="0" label="TPL_ATOMIC_CACHEBUSTING_LABEL" description="TPL_ATOMIC_CACHEBUSTING_DESC" layout="joomla.form.field.radio.switcher" filter="integer" showon="customcssfile:1">
+				<option value="0">TPL_ATOMIC_NO</option>
+				<option value="1">TPL_ATOMIC_YES</option>
+			</field>
+
 		</fieldset>
 
 		<fieldset name="CSS_SETTINGS_THEMES">
@@ -329,6 +334,8 @@
 				</field>
 
 				<field name="logo" type="media" label="TPL_ATOMIC_LOGO_LABEL" description="TPL_ATOMIC_LOGO_DESC" filter="string" />
+
+				<field name="logoalt" type="text" default="" label="TPL_ATOMIC_LOGO_ALT_LABEL" description="TPL_ATOMIC_LOGO_ALT_DESC" filter="string" showon="logo!:" />
 
 				<field name="sitetitle" type="text" default="" label="TPL_ATOMIC_PAGE_TITLE_LABEL" description="TPL_ATOMIC_PAGE_TITLE_DESC" filter="string" />
 
