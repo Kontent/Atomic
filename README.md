@@ -33,6 +33,7 @@ The package installs both the template and the sample data plugin. To populate y
 - **Google Analytics** — GA4 measurement ID integration
 - **Custom code injection** — Four hook points: after `<head>`, before `</head>`, after `<body>`, before `</body>`
 - **Custom CSS and JS** — Dedicated override files for user customizations
+- **Child template support** — Use Atomic as a parent template and keep your overrides in a child template that survives updates
 - **Body menu alias** — Page-specific CSS targeting via body class or ID
 - **Favicon set** — Default icons for Android, Apple, Microsoft, and standard browsers
 - **Component-only view** — Stripped-down rendering for modals, print views, and embeds
@@ -79,6 +80,15 @@ Columns collapse and rows disappear automatically when positions have no content
 | `column` | Minimal wrapper for column layouts |
 | `row` | Minimal wrapper for row layouts |
 | `none` | Raw module content, no wrapper |
+
+## Child Templates
+
+Atomic can be used as a parent for Joomla child templates (Joomla 4.1+). A child template inherits everything from Atomic and holds only the files you change, so Atomic updates never overwrite your customizations.
+
+1. Go to **System > Site Templates** and open **Atomic Details and Files**
+2. Click **Create Child Template** and give it a name
+3. In **System > Site Template Styles**, set the child's style as the default
+4. Override layouts, CSS, or JS in the child; anything you don't override is loaded from Atomic
 
 ## Building from Source
 
