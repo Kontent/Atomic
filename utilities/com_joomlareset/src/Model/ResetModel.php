@@ -10,6 +10,7 @@ namespace Severdia\Component\JoomlaReset\Administrator\Model;
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Installer\Installer;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Table\Asset;
@@ -117,6 +118,11 @@ class ResetModel extends BaseDatabaseModel
 
 			// Phase 7: Re-register this component
 			$this->registerSelf($prefix);
+
+			// Phase 8: Record each extension's version, as Joomla's installer
+			// does at the end of a fresh install (the bundled SQL leaves
+			// manifest_cache empty, which breaks update checks)
+			$this->refreshManifestCaches();
 
 			return ['success' => true, 'error' => ''];
 		} catch (\Exception $e) {
@@ -607,9 +613,92 @@ class ResetModel extends BaseDatabaseModel
 	/**
 	 * Re-register com_joomlareset in the extensions table and admin menu.
 	 */
+	/**
+	 * Fill manifest_cache for every extension from its manifest on disk.
+	 * Extensions whose files are missing are skipped.
+	 */
+	private function refreshManifestCaches(): void
+	{
+		$db = $this->getDatabase();
+
+		$query = $db->getQuery(true)
+			->select($db->quoteName('extension_id'))
+			->from($db->quoteName('#__extensions'));
+
+		$ids = $db->setQuery($query)->loadColumn();
+
+		$installer = Installer::getInstance();
+		$installer->setDatabase($db);
+
+		foreach ($ids as $id) {
+			try {
+				$installer->refreshManifestCache((int) $id);
+			} catch (\Throwable $e) {
+				// One unreadable manifest shouldn't stop the rest
+			}
+		}
+	}
+
+	/**
+	 * Re-create the update site declared in the manifest and link it to
+	 * this component. Non-critical: a failure only stops update checks.
+	 */
+	private function registerUpdateSite(int $extensionId, string $manifestFile): void
+	{
+		if (!$extensionId || !is_file($manifestFile)) {
+			return;
+		}
+
+		try {
+			$xml = simplexml_load_file($manifestFile);
+
+			if (!$xml || !isset($xml->updateservers->server)) {
+				return;
+			}
+
+			$db = $this->getDatabase();
+
+			foreach ($xml->updateservers->server as $server) {
+				$location = trim((string) $server);
+
+				if ($location === '') {
+					continue;
+				}
+
+				$query = $db->getQuery(true)
+					->insert($db->quoteName('#__update_sites'))
+					->columns($db->quoteName(['name', 'type', 'location', 'enabled', 'last_check_timestamp']))
+					->values(implode(',', [
+						$db->quote((string) ($server['name'] ?? 'Joomla Reset Update Site')),
+						$db->quote((string) ($server['type'] ?? 'extension')),
+						$db->quote($location),
+						1,
+						0,
+					]));
+				$db->setQuery($query)->execute();
+
+				$siteId = (int) $db->insertid();
+
+				$query = $db->getQuery(true)
+					->insert($db->quoteName('#__update_sites_extensions'))
+					->columns($db->quoteName(['update_site_id', 'extension_id']))
+					->values($siteId . ',' . $extensionId);
+				$db->setQuery($query)->execute();
+			}
+		} catch (\Throwable $e) {
+			Log::add('Joomla Reset: could not register update site: ' . $e->getMessage(), Log::WARNING, 'jerror');
+		}
+	}
+
 	private function registerSelf(string $prefix): void
 	{
 		$db = $this->getDatabase();
+
+		// Read our manifest so the new row records the installed version
+		// (an empty manifest_cache makes Joomla's update check misreport it)
+		$manifestFile  = JPATH_ADMINISTRATOR . '/components/com_joomlareset/joomlareset.xml';
+		$manifestData  = is_file($manifestFile) ? Installer::parseXMLInstallFile($manifestFile) : false;
+		$manifestCache = $manifestData ? json_encode($manifestData) : '{}';
 
 		// Insert into extensions table
 		$query = $db->getQuery(true)
@@ -629,7 +718,7 @@ class ResetModel extends BaseDatabaseModel
 				1,
 				0,
 				0,
-				$db->quote('{}'),
+				$db->quote($manifestCache),
 				$db->quote('{}'),
 				$db->quote(''),
 			]));
@@ -638,6 +727,9 @@ class ResetModel extends BaseDatabaseModel
 		$db->execute();
 
 		$extensionId = $db->insertid();
+
+		// The reset dropped #__update_sites, so register our update server again
+		$this->registerUpdateSite((int) $extensionId, $manifestFile);
 
 		// Delete the cached namespace map so Joomla regenerates it
 		$cacheFile = JPATH_ADMINISTRATOR . '/cache/autoload_psr4.php';

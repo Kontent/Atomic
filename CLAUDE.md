@@ -29,7 +29,7 @@ The repository is a **multi-extension bundle**, not just a template:
 |---|---|
 | Template + package version | **5.4.1** |
 | Sample-data plugin version | **0.8.0** |
-| `com_joomlareset` version | **1.1.0** |
+| `com_joomlareset` version | **1.1.1** |
 | Joomla support | **4.x, 5.x, 6.x** (update `targetplatform` regex `(4|5|6)\.`) |
 | PHP | 7.4+ (J4), 8.1+ (J5/J6) |
 | CSS framework | Bootstrap 5 (Joomla core / CDN / custom / 9 Bootswatch themes) |
@@ -69,8 +69,7 @@ Atomic Template/Atomic/                 ← repo root
 │   │   ├── layouts/header/      styleswitcher.php (light/dark/auto dropdown)
 │   │   ├── mod_custom/          (default, contentonly, modulesuffix)
 │   │   ├── mod_menu/            menu overrides (default, horizontal*, horizontaltabs*, vertical*)
-│   │   ├── mod_tags_popular/    tag module override (alias-based CSS classes)
-│   │   └── modules.php          module-rendering helper
+│   │   └── mod_tags_popular/    tag module override (alias-based CSS classes)
 │   ├── css/template.css         USER-editable CSS (loaded last when enabled) — never edit atomic*.css for a site
 │   ├── js/template.js           USER-editable JS
 │   ├── media/                   shared assets (→ media/templates/site/atomic/):
@@ -91,15 +90,15 @@ Atomic Template/Atomic/                 ← repo root
 ├── docs/
 │   ├── atomic-positions.html    visual MODULE-POSITION MAP (authoritative position reference)
 │   ├── update.xml               stable update-server feed (v5.4.1)
-│   └── update-beta.xml          beta update-server feed (v5.4.1)
+│   ├── update-beta.xml          beta update-server feed (v5.4.1)
+│   └── joomlareset-update.xml   Joomla Reset update feed (built by build_joomlareset.sh)
 │
 ├── source/                      DESIGN MASTERS & SOCIAL PREVIEW ART (not shipped)
 │   ├── atomic_logo.ai/.psd/.png  atomic_module_positions.ai/.png  "Atomic Module Positions.zip"
 │   └── preview/preview_{google,opengraph,twitter}.png   social-card images
 │
 └── utilities/                  DEV UTILITY — NOT part of the template
-    ├── README.md                (duplicate of the component readme)
-    └── com_joomlareset/         "Joomla Reset" component (v1.1.0) — DESTRUCTIVE site wipe
+    └── com_joomlareset/         "Joomla Reset" component (v1.1.1) — DESTRUCTIVE site wipe
         ├── joomlareset.xml  script.php  services/provider.php  README.md
         ├── src/Controller/{DisplayController,ResetController}.php
         ├── src/Dispatcher/Dispatcher.php  (Super-Admin-only gate)
@@ -172,7 +171,7 @@ Body columns (`bootscolumns`, e.g. `2-8-2`) control sidebar visibility: `leftbod
 | Template (`tpl_atomic`) | 5.4.1 | `tpl_atomic/templateDetails.xml` |
 | Package (`pkg_atomic`) | 5.4.1 | `pkg_atomic/pkg_atomic.xml` |
 | Sample data plugin | 0.8.0 | `plg_sampledata_atomic/atomic.xml` |
-| Joomla Reset component | 1.1.0 | `utilities/com_joomlareset/joomlareset.xml` |
+| Joomla Reset component | 1.1.1 | `utilities/com_joomlareset/joomlareset.xml` |
 
 **Update channels.** The template manifest registers one update server (`https://kontent.github.io/Atomic/update.xml`). Two feeds exist: **`docs/update.xml`** (stable) and **`docs/update-beta.xml`** (beta). The **`betachannel`** param (custom field `html/fields/betachannel.php`) switches which feed Joomla polls, so users can opt into pre-releases. Both feeds are currently 5.4.1 with `targetplatform (4|5|6|7)\.`. *(The infourl/GitHub repo is `github.com/Kontent/Atomic`; the update host is `kontent.github.io` — mind the casing.)*
 
@@ -875,7 +874,6 @@ All keys are prefixed `TPL_ATOMIC_`. See en-GB files:
 
 `tpl_atomic/html/mod_tags_popular/default.php` — Tags popular override; renders tags as inline flex-wrap badges with tag alias as CSS class (e.g., class="tag articlename"); each tag is an anchor with RouteHelper::getComponentTagRoute().
 
-`tpl_atomic/html/modules.php` — Legacy chrome functions: modChrome_default (h4 title + content wrapper) and modChrome_basic (passthrough); retained for backward compatibility.
 
 ### Key Logic / Structures
 
@@ -988,7 +986,7 @@ Conditional render when bsthemes param = 1. Emits a dropdown button (id="themeBt
 
 - **Joomla Override Conventions**: Menu partials must follow mod_menu/TYPE_ITEMTYPE.php naming (e.g., horizontal_url.php, vertical_heading.php). Non-standard names will not be found by ModuleHelper::getLayoutPath().
 
-- **Chrome Style Attribute**: The style attribute in `<jdoc:include type="modules" name="..." style="STYLE" />` must match a layout file in html/layouts/chromes/STYLE.php or a legacy function modChrome_STYLE() in modules.php. Invalid styles silently fall back to default chrome.
+- **Chrome Style Attribute**: The style attribute in `<jdoc:include type="modules" name="..." style="STYLE" />` must match a layout file in html/layouts/chromes/STYLE.php (Joomla 4+ no longer supports legacy modChrome_ functions). Invalid styles silently fall back to default chrome.
 
 - **Beta Channel Sync**: The betachannel field performs DB writes on every template settings form load (not just on save). This is by design to catch manual URL changes in #__update_sites, but means the query runs even if the setting hasn't changed.
 
@@ -1014,7 +1012,7 @@ Conditional render when bsthemes param = 1. Emits a dropdown button (id="themeBt
 
 - **Add active-state icon to menu items** → Modify tpl_atomic/html/mod_menu/*_url.php partials; check $item->current or $item->id == $active_id to conditionally append an icon class or additional HTML.
 
-- **Allow per-module chrome config in admin UI** → Extend modules.php or create a new chrome with dynamic params; ensure module assignment form allows style selection (built-in Joomla feature).
+- **Allow per-module chrome config in admin UI** → Create a new chrome layout in html/layouts/chromes/ with dynamic params; ensure module assignment form allows style selection (built-in Joomla feature).
 
 - **Fix tag badge styling or routing** → tpl_atomic/html/mod_tags_popular/default.php (structure/class logic); verify RouteHelper::getComponentTagRoute() arguments; check tpl_atomic/media/css/atomicstyles.css for .tag class definitions.
 
@@ -1256,7 +1254,7 @@ for name in ['atomic', 'atomicstyles']:
 ```
 
 Also regenerate after minification:
-- `.min.css.map` files (source maps) are automatically generated by build tools; if using a modern bundler, update accordingly.
+- No source maps are shipped; the minifier above doesn't produce them.
 
 ### Joomla Version Compatibility
 
@@ -1752,7 +1750,7 @@ The template and package **must** share a version number (5.4.1); `build_package
 
 ## Joomla Reset Utility Component (com_joomlareset)
 
-**Version:** 1.1.0 | **Joomla support:** 5, 6 | **PHP:** 8.1+ | **Status:** Admin utility — DESTRUCTIVE
+**Version:** 1.1.1 | **Joomla support:** 5, 6 | **PHP:** 8.1+ | **Status:** Admin utility — DESTRUCTIVE
 
 ### Purpose
 
@@ -1760,7 +1758,7 @@ com_joomlareset is a separate admin-only component (not part of the template) th
 
 ### Key Files
 
-- `utilities/com_joomlareset/joomlareset.xml` — Component manifest; declares namespace, MVC provider, admin menu icon (warning), version 1.1.0
+- `utilities/com_joomlareset/joomlareset.xml` — Component manifest; declares namespace, MVC provider, admin menu icon (warning), version 1.1.1, update server (docs/joomlareset-update.xml)
 - `utilities/com_joomlareset/services/provider.php` — DI container; registers MVCFactory and ComponentDispatcherFactory for `Severdia\Component\JoomlaReset` namespace
 - `utilities/com_joomlareset/src/Dispatcher/Dispatcher.php` — Access control layer; enforces Super Admin only (checks `core.admin` permission via Factory getIdentity), throws NotAllowed(403)
 - `utilities/com_joomlareset/src/Controller/DisplayController.php` — Default view dispatcher; routes to `reset` view
@@ -1816,7 +1814,8 @@ com_joomlareset is a separate admin-only component (not part of the template) th
 4. **Populate #__schemas**: Scans disk for migration dirs (glob patterns: `*/sql/updates/mysql/` in components/, plugins/, modules/); extracts latest migration version per extension; inserts into `#__schemas` so Joomla's "Database → Fix" tool won't replay migrations
 5. **Clear checked_out flags**: UPDATEs 9 core tables (menu, content, categories, modules, contact_details, newsfeeds, banners, fields, tags) setting checked_out and checked_out_time to NULL (ignores errors if table missing)
 6. **Restore admin user**: Re-INSERTs admin user record with original id/password/params; re-maps to original groups via `#__user_usergroup_map`; UPDATEs default category created_user_id (replaces placeholder 42); INSERTs asset entry for user
-7. **Re-register component**: INSERTs `#__extensions` row (com_joomlareset, enabled, client_id 1); deletes PSR-4 autoload cache file (`/cache/autoload_psr4.php`) so Joomla regenerates it; INSERTs menu item to admin menu using nested-set arithmetic (calculates lft/rgt, expands root node)
+7. **Re-register component**: INSERTs `#__extensions` row (com_joomlareset, enabled, client_id 1, real manifest_cache); re-creates its update site from the manifest `<updateservers>`; deletes PSR-4 autoload cache file (`/cache/autoload_psr4.php`) so Joomla regenerates it; INSERTs menu item to admin menu using nested-set arithmetic (calculates lft/rgt, expands root node)
+8. **Refresh manifest caches**: calls `Installer::refreshManifestCache()` for every extension. The bundled SQL leaves `manifest_cache` empty, and without this every update check after a reset crashes (`findHighestSeverity(): null given`).
 
 #### Key Model Methods
 
@@ -1965,7 +1964,8 @@ All user-facing strings are translatable; key prefixes:
 - **Language prefixes:** template strings use `TPL_ATOMIC_` (front-end `tpl_atomic.ini`, admin `tpl_atomic.sys.ini`); the reset component uses `COM_JOOMLARESET_`.
 - **`media/` is shared and overwritten on update; `templates/atomic/css|js/` is per-site** — never put site-specific edits in `atomic.css`/`atomicstyles.css`.
 - **Joomla version differences (J4/J5/J6):** Bootstrap-source and Font-Awesome params expose per-version "core" options; `install.php` picks a sensible default per detected version; `com_joomlareset` ships parallel `sql/j5/` and `sql/j6/` reinstall SQL selected at runtime.
-- **`utilities/`** is the dev-utility directory (not part of the shipped template). Its two `README.md` files are duplicates.
+- **`utilities/`** is the dev-utility directory (not part of the shipped template).
+- **Joomla Reset releases:** `bash build_joomlareset.sh` builds `ZIP/com_joomlareset_X.Y.Z.zip` and writes its hash into `docs/joomlareset-update.xml` (bump `<version>` and `<downloadurl>` there first). Publish it as its own GitHub release, tag `joomlareset-vX.Y.Z`, not marked Latest. A reset re-registers the component's update site, since it drops `#__update_sites`.
 - **`com_joomlareset` is DESTRUCTIVE** — it drops all tables matching the Joomla prefix and recreates only core tables, preserving only the primary Super Admin (Super-Admin-gated `Dispatcher`, CSRF + confirmation). It is a dev/maintenance tool, **not** part of the shipped template package. Uninstall third-party extensions first (their tables are lost, files orphaned).
 - **Cassiopeia migration:** the 9 compat positions + `casspositions` param let a site swap from Joomla's default template without reassigning modules.
 - **Child templates:** `css/template.css` and `js/template.js` are found with `atomicCustomFile()` (helper.php): the active template's `templates/<name>/`, then its `media/templates/site/<name>/` (where Joomla puts a child's css/js), then Atomic's `templates/atomic/`. Atomic's own shipped assets (atomic.min.css, atomicstyles.min.css, default favicons) always use `media/templates/site/atomic/`, never `$this->template`, because a child's media folder doesn't contain them. A child's settings form is a copy of Atomic's manifest `<config>` taken when the child was created, so settings added later don't show up in existing children.
