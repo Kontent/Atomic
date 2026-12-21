@@ -144,7 +144,7 @@ if ($code === 403) {
 
 		<?php // Atomic CSS
 			if($bsfixjoomla == 1) : ?>
-				<link rel="stylesheet" href="<?php echo $root ?>/media/templates/site/atomic/css/atomic.min.css" type="text/css">
+				<link rel="stylesheet" href="<?php echo $root ?>/media/templates/site/atomic/css/atomic.min.css<?php echo atomicMediaVersion('css/atomic.min.css'); ?>" type="text/css">
 		<?php endif; ?>
 
 		<?php // Atomic styles

@@ -340,7 +340,7 @@ if ($customjs == 1) {
 		<?php //	atomic.min.css and template.css are loaded outside WAM so they
 			  //	always appear after any third-party extension stylesheets. ?>
 		<?php if ($bsfixjoomla == 1) : ?>
-		<link rel="stylesheet" href="<?php echo $root; ?>/media/templates/site/atomic/css/atomic.min.css">
+		<link rel="stylesheet" href="<?php echo $root; ?>/media/templates/site/atomic/css/atomic.min.css<?php echo atomicMediaVersion('css/atomic.min.css'); ?>">
 		<?php endif; ?>
 		<?php //	Design tab overrides and Base Font Size: after Bootstrap, atomicstyles.css and
 			  //	atomic.css so they win at equal specificity, but before template.css so user CSS still wins.

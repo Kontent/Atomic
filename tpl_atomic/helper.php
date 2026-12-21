@@ -630,3 +630,14 @@ function atomicBootstrapIconsAttrs(string $href): array
         ? ['integrity' => ATOMIC_BSICONS_SRI, 'crossorigin' => 'anonymous']
         : [];
 }
+
+/**
+ * Version query for a file in Atomic's shared media folder, so browsers and
+ * CDNs fetch the new copy after an update instead of a cached old one.
+ */
+function atomicMediaVersion(string $file): string
+{
+	$path = JPATH_ROOT . '/media/templates/site/atomic/' . $file;
+
+	return is_file($path) ? '?v=' . filemtime($path) : '';
+}

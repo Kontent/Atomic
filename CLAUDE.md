@@ -27,7 +27,7 @@ The repository is a **multi-extension bundle**, not just a template:
 
 | Fact | Value |
 |---|---|
-| Template + package version | **5.4.0** |
+| Template + package version | **5.4.1** |
 | Sample-data plugin version | **0.8.0** |
 | `com_joomlareset` version | **1.1.0** |
 | Joomla support | **4.x, 5.x, 6.x** (update `targetplatform` regex `(4|5|6)\.`) |
@@ -90,8 +90,8 @@ Atomic Template/Atomic/                 ← repo root
 │
 ├── docs/
 │   ├── atomic-positions.html    visual MODULE-POSITION MAP (authoritative position reference)
-│   ├── update.xml               stable update-server feed (v5.4.0)
-│   └── update-beta.xml          beta update-server feed (v5.4.0)
+│   ├── update.xml               stable update-server feed (v5.4.1)
+│   └── update-beta.xml          beta update-server feed (v5.4.1)
 │
 ├── source/                      DESIGN MASTERS & SOCIAL PREVIEW ART (not shipped)
 │   ├── atomic_logo.ai/.psd/.png  atomic_module_positions.ai/.png  "Atomic Module Positions.zip"
@@ -169,12 +169,12 @@ Body columns (`bootscolumns`, e.g. `2-8-2`) control sidebar visibility: `leftbod
 
 | Extension | Version | Manifest |
 |---|---|---|
-| Template (`tpl_atomic`) | 5.4.0 | `tpl_atomic/templateDetails.xml` |
-| Package (`pkg_atomic`) | 5.4.0 | `pkg_atomic/pkg_atomic.xml` |
+| Template (`tpl_atomic`) | 5.4.1 | `tpl_atomic/templateDetails.xml` |
+| Package (`pkg_atomic`) | 5.4.1 | `pkg_atomic/pkg_atomic.xml` |
 | Sample data plugin | 0.8.0 | `plg_sampledata_atomic/atomic.xml` |
 | Joomla Reset component | 1.1.0 | `utilities/com_joomlareset/joomlareset.xml` |
 
-**Update channels.** The template manifest registers one update server (`https://kontent.github.io/Atomic/update.xml`). Two feeds exist: **`docs/update.xml`** (stable) and **`docs/update-beta.xml`** (beta). The **`betachannel`** param (custom field `html/fields/betachannel.php`) switches which feed Joomla polls, so users can opt into pre-releases. Both feeds are currently 5.4.0 with `targetplatform (4|5|6|7)\.`. *(The infourl/GitHub repo is `github.com/Kontent/Atomic`; the update host is `kontent.github.io` — mind the casing.)*
+**Update channels.** The template manifest registers one update server (`https://kontent.github.io/Atomic/update.xml`). Two feeds exist: **`docs/update.xml`** (stable) and **`docs/update-beta.xml`** (beta). The **`betachannel`** param (custom field `html/fields/betachannel.php`) switches which feed Joomla polls, so users can opt into pre-releases. Both feeds are currently 5.4.1 with `targetplatform (4|5|6|7)\.`. *(The infourl/GitHub repo is `github.com/Kontent/Atomic`; the update host is `kontent.github.io` — mind the casing.)*
 
 ---
 
@@ -557,7 +557,7 @@ All params stored in `#__template_styles.params` as JSON. Integer values are map
 
 | Field | Type | Default | Integer Mapping | Notes |
 |-------|------|---------|-----------------|-------|
-| `bootstrapsource` | bootstrapsource (custom) | 2 | 0=None, 1=J4 vendor, 2=CDN, 3=J5 vendor, 4=J6 vendor, 5=Custom, 6–14=Bootswatch | Custom field (bootstrapsource.php) shows only the local option matching installed Joomla version. Values: 0=None, 1=Bootstrap 5.4.0 from J4, 2=BS 5.3.8 from CDN, 3=BS 5.3.8 from J5, 4=BS 5.3.8 from J6, 5=Custom (showon field `bootstrapcdn`), 6=Bootswatch Cosmo, 7=Flatly, 8=Minty, 9=Spacelab, 10=Yeti, 11=Cyborg, 12=Darkly, 13=Slate, 14=Superhero |
+| `bootstrapsource` | bootstrapsource (custom) | 2 | 0=None, 1=J4 vendor, 2=CDN, 3=J5 vendor, 4=J6 vendor, 5=Custom, 6–14=Bootswatch | Custom field (bootstrapsource.php) shows only the local option matching installed Joomla version. Values: 0=None, 1=Bootstrap 5.4.1 from J4, 2=BS 5.3.8 from CDN, 3=BS 5.3.8 from J5, 4=BS 5.3.8 from J6, 5=Custom (showon field `bootstrapcdn`), 6=Bootswatch Cosmo, 7=Flatly, 8=Minty, 9=Spacelab, 10=Yeti, 11=Cyborg, 12=Darkly, 13=Slate, 14=Superhero |
 | `bootstrapcdn` | textarea | (empty) | N/A | Raw HTML snippet for custom Bootstrap. Shown only when `bootstrapsource:5`. |
 | `bsfixjoomla` | radio | 1 | 0=no, 1=yes | Load atomic.min.css (Joomla/Bootstrap fixes). Should remain enabled. |
 | `atomicstyles` | radio | 0 | 0=no, 1=yes | Load atomicstyles.min.css (decorative layer: glassmorphism, gradients, tokens). Fresh install defaults to 1. |
@@ -1586,7 +1586,7 @@ Similar pattern for categories, menu items, modules, tags (each component has it
 
 - `pkg_atomic/pkg_atomic.xml` — Package manifest (type="package") bundling template + sample-data plugin; declares install order and update server URL.
 - `build_package.sh` — Bash build script; produces three ZIPs in `ZIP/` folder, auto-extracts versions from source XMLs, generates SHA-256 checksums, updates feed XMLs.
-- `docs/update.xml` — Joomla update-server feed (stable channel); declares version 5.4.0, SHA-256 checksum, and download URL for pkg_atomic and tpl_atomic.
+- `docs/update.xml` — Joomla update-server feed (stable channel); declares version 5.4.1, SHA-256 checksum, and download URL for pkg_atomic and tpl_atomic.
 - `docs/update-beta.xml` — Beta channel feed; same structure as update.xml, activated when `betachannel` param = 1 in template settings.
 - `docs/atomic-positions.html` — Interactive module-position map; visualizes 21 Atomic positions, Cassiopeia compatibility mappings (when `casspositions` = 1), and migration checklist with JS toggle for compatibility mode.
 - `tpl_atomic/utilities/htaccess.txt` — Hardened .htaccess rules (5 sections: security headers CSP/HSTS, block exploit/recon paths, block bad bots by UA, compression, browser caching); append to Joomla root .htaccess after confirming no conflicts.
@@ -1600,7 +1600,7 @@ Similar pattern for categories, menu items, modules, tags (each component has it
 **Package manifest (`pkg_atomic.xml`)**
 
 - `<extension type="package" method="upgrade">` — Container type for bundling multiple extensions.
-- `<version>5.4.0</version>` — Same as the template version (the plugin is versioned separately).
+- `<version>5.4.1</version>` — Same as the template version (the plugin is versioned separately).
 - `<files folder="packages">` — References two child ZIPs to include in the package:
   - `<file type="template" client="site" id="atomic">tpl_atomic.zip</file>` — Installs to `templates/atomic/`.
   - `<file type="plugin" group="sampledata" id="atomic">plg_sampledata_atomic.zip</file>` — Installs to `plugins/sampledata/atomic/`.
@@ -1632,9 +1632,9 @@ Both use Joomla's update-server XML format:
 - `<update>` block declares single version.
 - `<element>atomic</element>` — Template identifier (matches `id` in templateDetails.xml).
 - `<type>template</type>`, `<client>0</client>` — Type and client ID (0 = site).
-- `<version>5.4.0</version>` — Current version.
+- `<version>5.4.1</version>` — Current version.
 - `<sha256>...</sha256>` — Auto-updated by build script; Joomla verifies checksum before installing.
-- `<downloads>` → `<downloadurl>` — Full-package ZIP on GitHub releases: `https://github.com/Kontent/Atomic/releases/download/v5.4/pkg_atomic_5.4.0.zip`.
+- `<downloads>` → `<downloadurl>` — Full-package ZIP on GitHub releases: `https://github.com/Kontent/Atomic/releases/download/v5.4.1/pkg_atomic_5.4.1.zip`.
 - `<targetplatform name="joomla" version="(4|5|6)\.">` — Regex pattern; applies to J4.x, J5.x, J6.x.
 - **Beta channel activation:** When `betachannel` param = 1 in template settings, Joomla switches update source from update.xml to update-beta.xml. Both currently show same version/URL; beta feed typically hosts pre-release versions.
 
@@ -1661,7 +1661,7 @@ The HTML map includes a JavaScript toggle to show/hide Cassiopeia positions, a m
 ### Control/data flow
 
 **Install flow:**
-1. User downloads `pkg_atomic_5.4.0.zip` from GitHub releases.
+1. User downloads `pkg_atomic_5.4.1.zip` from GitHub releases.
 2. In Joomla admin, **System > Install > Extensions**, upload package.
 3. Joomla installer extracts pkg_atomic.xml, detects two child ZIPs in `packages/` folder.
 4. Installs template first (type=template), then plugin (type=plugin, group=sampledata).
@@ -1670,7 +1670,7 @@ The HTML map includes a JavaScript toggle to show/hide Cassiopeia positions, a m
 
 **Update flow:**
 1. Joomla update check queries update server (update.xml or update-beta.xml based on `betachannel` setting).
-2. Compares remote version (5.4.0) against installed version; if newer, shows update notification.
+2. Compares remote version (5.4.1) against installed version; if newer, shows update notification.
 3. User clicks **Update**; Joomla downloads ZIP, verifies SHA-256, extracts, and replaces files.
 4. Template settings and site content remain unchanged; only extension files updated.
 
@@ -1693,7 +1693,7 @@ The HTML map includes a JavaScript toggle to show/hide Cassiopeia positions, a m
 **Package metadata** (`pkg_atomic.xml`):
 
 - `<packagename>atomic</packagename>` — Unique identifier in Joomla extensions table.
-- `<version>5.4.0</version>` — Current release version; must match template and plugin versions.
+- `<version>5.4.1</version>` — Current release version; must match the template version.
 - `<author>Ron Severdia</author>` — Author name.
 - `<license>GNU General Public License version 2 or later</license>` — GPLv2+.
 
@@ -1703,7 +1703,7 @@ The HTML map includes a JavaScript toggle to show/hide Cassiopeia positions, a m
 - Plugin: `plg_sampledata_atomic/atomic.xml` line 8
 - Package: `pkg_atomic/pkg_atomic.xml` line 5
 
-The template and package **must** share a version number (5.4.0); `build_package.sh` stops if they differ. The sample-data plugin is versioned separately (0.8.0).
+The template and package **must** share a version number (5.4.1); `build_package.sh` stops if they differ. The sample-data plugin is versioned separately (0.8.0).
 
 ### Cross-references
 
