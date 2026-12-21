@@ -6,11 +6,11 @@
 		<element>atomic</element>
 		<type>template</type>
 		<client>0</client>
-		<version>5.4.0</version>
+		<version>5.4.1</version>
 		<infourl title="Atomic Template">https://github.com/Kontent/Atomic</infourl>
-		<sha256>05ba29f3a753058e936b59bcd254025b2636e819ba97c0bd583d6880ea91affc</sha256>
+		<sha256>2c3718e6ee3ea8fc4cee2788e079c1d81a36155dc2305c79980a1f97eae7fcae</sha256>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/Kontent/Atomic/releases/download/v5.4/pkg_atomic_5.4.0.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/Kontent/Atomic/releases/download/v5.4.1/pkg_atomic_5.4.1.zip</downloadurl>
 		</downloads>
 		<tags>
 			<tag>stable</tag>
