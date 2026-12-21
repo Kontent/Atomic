@@ -85,7 +85,6 @@ $customjs					= $this->params->get('customjs');
 $fluidcontainer				= $this->params->get('fluidcontainer');
 $fontawesome				= $this->params->get('fontawesome');
 $fontawesomecdn				= $this->params->get('fontawesomecdn');
-$gacode						= preg_replace('/[^A-Za-z0-9\-]/', '', (string) $this->params->get('gacode'));
 $headerfont					= $this->params->get('headerfont');
 $headergooglefont			= $this->params->get('headergooglefont');
 $headerfontname				= $this->params->get('headerfontname');
@@ -94,6 +93,7 @@ $jquerycdn					= $this->params->get('jquerycdn');
 $killgenerator				= $this->params->get('killgenerator');
 $loadfavicons				= $this->params->get('loadfavicons');
 $loadbsicons				= $this->params->get('loadbsicons');
+$bsIconsHref = atomicBootstrapIconsHref($loadbsicons); // CDN URL, self-hosted path, or ''
 $logo						= htmlspecialchars((string) $this->params->get('logo'), ENT_QUOTES, 'UTF-8');
 $logoalt					= htmlspecialchars((string) $this->params->get('logoalt', ''), ENT_QUOTES, 'UTF-8');
 $cachebusting				= (int) $this->params->get('cachebusting', 0);
@@ -153,8 +153,9 @@ if ($bsthemeInitial === 'auto') {
 
 $headerfontfamily			= getGoogleFontFamily($headerfont, 'header', $headerfont == 13 ? $systemFontHeader : $headerfontname);
 $bodyfontfamily				= getGoogleFontFamily($bodyfont, 'body', $bodyfont == 13 ? $systemFontBody : $bodyfontname);
-$isheadergooglefont			= isGoogleFont($headerfont);
-$isbodygooglefont			= isGoogleFont($bodyfont);
+
+// Built-in Google Fonts: self-hosted (Font Hosting setting) or from Google
+$fontSheets = atomicFontStylesheets([$headerfont, $bodyfont], (string) $this->params->get('fonthosting', 'google'));
 
 $containerClass				= $fluidcontainer ? 'container-fluid' : 'container';
 
@@ -182,13 +183,13 @@ $footerColCount = count($footerParts);
 // ── PreloadManager preconnect hints ─────────────────────────
 $preloadManager = $this->getPreloadManager();
 
-if ($isheadergooglefont || $isbodygooglefont) {
+if ($fontSheets['google']) {
 	$preloadManager->preconnect('https://fonts.googleapis.com');
 	$preloadManager->preconnect('https://fonts.gstatic.com', ['crossorigin' => '']);
 }
 
 $cdnHints = [];
-if ($bootstrapsource == 2 || $loadbsicons == 1) {
+if ($bootstrapsource == 2 || str_starts_with($bsIconsHref, 'https://')) {
 	$cdnHints[] = 'https://cdn.jsdelivr.net';
 }
 if ($fontawesome == 2 || $fontawesome == 3) {
@@ -198,7 +199,7 @@ if ($bootstrapsource >= 6 && $bootstrapsource <= 14) {
 	$cdnHints[] = 'https://cdn.jsdelivr.net';
 }
 if ($scrollreveal == 1) {
-	$cdnHints[] = 'https://unpkg.com';
+	$cdnHints[] = 'https://cdn.jsdelivr.net';
 }
 foreach (array_unique($cdnHints) as $cdn) {
 	$preloadManager->preconnect($cdn);
@@ -206,18 +207,15 @@ foreach (array_unique($cdnHints) as $cdn) {
 
 // ── Lazy-loaded third-party stylesheets ─────────────────────
 // Google Fonts: register built-in fonts (cases 3–12) with media="print" trick
-if ($isheadergooglefont || $isbodygooglefont) {
-	$fontsToLoad = array_unique([$headerfont, $bodyfont]);
-	foreach ($fontsToLoad as $font) {
-		if ($font && isGoogleFont($font)) {
-			$fontHtml = getGoogleFontLink($font);
-			if (preg_match('/href="([^"]+)"/', $fontHtml, $m)) {
-				$wa->registerAndUseStyle('atomic.font.' . $font, $m[1], [], [
-					'media' => 'print', 'onload' => "this.media='all'"
-				]);
-			}
-		}
-	}
+// Self-hosted fonts load as normal same-origin stylesheets; Google ones use the
+// media="print" swap so they don't block rendering
+foreach ($fontSheets['local'] as $font => $href) {
+	$wa->registerAndUseStyle('atomic.font.' . $font, $href);
+}
+foreach ($fontSheets['google'] as $font => $href) {
+	$wa->registerAndUseStyle('atomic.font.' . $font, $href, [], [
+		'media' => 'print', 'onload' => "this.media='all'"
+	]);
 }
 
 // FontAwesome CSS (cases 1,2,6 — JS and custom snippet cases stay manual)
@@ -234,8 +232,8 @@ if ($fontawesome == 1 || $fontawesome == 6) {
 }
 
 // Bootstrap Icons
-if ($loadbsicons == 1) {
-	$wa->registerAndUseStyle('atomic.bsicons', 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css', [], [
+if ($bsIconsHref !== '') {
+	$wa->registerAndUseStyle('atomic.bsicons', $bsIconsHref, [], atomicBootstrapIconsAttrs($bsIconsHref) + [
 		'media' => 'print', 'onload' => "this.media='all'"
 	]);
 }
@@ -256,7 +254,17 @@ if ($atomicjs == 1) {
 	$wa->useScript('template.atomic.atomicjs');
 }
 if ($customjs == 1) {
-	$wa->useScript('template.atomic.js');
+	// template.js: the active template's own copy if it has one (child
+	// templates), else Atomic's. Skipped when no file exists.
+	$templateJs = atomicCustomFile($this->template, 'js/template.js');
+
+	if ($templateJs !== '' && $templateJs !== 'templates/atomic/js/template.js') {
+		$wa->registerScript('template.atomic.js', $templateJs, ['weight' => 500]);
+	}
+
+	if ($templateJs !== '') {
+		$wa->useScript('template.atomic.js');
+	}
 }
 
 ?>
@@ -298,7 +306,7 @@ if ($customjs == 1) {
 		elseif ($loadfavicons == 1) :
 			$faviconBase = $root . '/templates/' . $this->template . '/favicons';
 		else :
-			$faviconBase = $root . '/media/templates/site/' . $this->template . '/favicons';
+			$faviconBase = $root . '/media/templates/site/atomic/favicons';
 		endif;
 		?>
 			<link rel="icon" type="image/svg+xml" href="<?php echo $faviconBase; ?>/favicon.svg" />
@@ -402,7 +410,7 @@ if ($customjs == 1) {
 				<link rel="stylesheet" href="<?php echo $root ?>/media/vendor/bootstrap/css/bootstrap.min.css">
 				
 			<?php elseif($bootstrapsource == 2) : ?>
-				<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+				<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 			<?php elseif($bootstrapsource == 5) : ?>
 				<?php echo $bootstrapcdn; // Intentional raw output: Super-Admin raw-HTML param ?>
 			<?php elseif($bootstrapsource == 6) : ?>
@@ -479,12 +487,21 @@ if ($customjs == 1) {
 		<?php if ($bsfixjoomla == 1) : ?>
 		<link rel="stylesheet" href="<?php echo $root; ?>/media/templates/site/atomic/css/atomic.min.css">
 		<?php endif; ?>
-		<?php if ($customcssfile == 1) : ?>
+		<?php //	Design tab overrides and Base Font Size: after Bootstrap, atomicstyles.css and atomic.css so they
+			  //	win at equal specificity, but before template.css so user CSS still wins.
+			  //	Values are whitelisted/hex-validated in atomicBuildDesignTokens().
+		$designTokensCss = atomicBuildDesignTokens($this->params);
+		if ($designTokensCss !== '') : ?>
+		<style id="atomic-design-tokens"><?php echo $designTokensCss; ?></style>
+		<?php endif; ?>
 		<?php
-			$templateCssPath = JPATH_ROOT . '/templates/atomic/css/template.css';
-			$templateCssVer  = ($cachebusting == 1 && is_file($templateCssPath)) ? '?v=' . filemtime($templateCssPath) : '';
+			// template.css: the active template's own copy if it has one (child
+			// templates), else Atomic's. No link is output when no file exists.
+			$templateCss = ($customcssfile == 1) ? atomicCustomFile($this->template, 'css/template.css') : '';
 		?>
-		<link rel="stylesheet" href="<?php echo $root; ?>/templates/atomic/css/template.css<?php echo $templateCssVer; ?>">
+		<?php if ($templateCss !== '') : ?>
+		<?php $templateCssVer = ($cachebusting == 1) ? '?v=' . filemtime(JPATH_ROOT . '/' . $templateCss) : ''; ?>
+		<link rel="stylesheet" href="<?php echo $root . '/' . $templateCss . $templateCssVer; ?>">
 		<?php endif; ?>
 
 		<?php // Fallback for lazy-loaded stylesheets when JavaScript is disabled ?>
@@ -492,10 +509,10 @@ if ($customjs == 1) {
 		<?php if ($fontawesome == 1 || $fontawesome == 6) : ?>
 			<link rel="stylesheet" href="<?php echo $root ?>/media/system/css/joomla-fontawesome.min.css">
 		<?php elseif ($fontawesome == 2) : ?>
-			<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+			<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer">
 		<?php endif; ?>
-		<?php if ($loadbsicons == 1) : ?>
-			<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+		<?php if ($bsIconsHref !== '') : ?>
+			<link rel="stylesheet" href="<?php echo str_starts_with($bsIconsHref, 'https://') ? $bsIconsHref : $root . '/' . $bsIconsHref; ?>"<?php foreach (atomicBootstrapIconsAttrs($bsIconsHref) as $k => $v) { echo ' ' . $k . '="' . $v . '"'; } ?>>
 		<?php endif; ?>
 		</noscript>
 			
@@ -532,7 +549,14 @@ if ($customjs == 1) {
 
 		<?php	//	Use Scroll Reveal
 			if($scrollreveal == 1) : ?>
-				<script src="https://unpkg.com/scrollreveal"></script>
+				<script src="https://cdn.jsdelivr.net/npm/scrollreveal@4.0.9/dist/scrollreveal.min.js" integrity="sha384-/Mm/FNRz5xZHO/GuuAUw93l4PLUyI1RfkXnlY65kdR+jBmgt/ih19KrCNqVI9gKS" crossorigin="anonymous"></script>
+				<script>
+					// Visitors who ask for reduced motion get a no-op ScrollReveal, so content
+					// shows immediately and any ScrollReveal().reveal(...) calls still work.
+					if (window.ScrollReveal && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+						(function () { var api = {}; ['reveal', 'clean', 'destroy', 'sync', 'delegate'].forEach(function (m) { api[m] = function () { return api; }; }); window.ScrollReveal = function () { return api; }; window.ScrollReveal.isSupported = function () { return false; }; })();
+					}
+				</script>
 		<?php endif; ?>
 		
 		<?php	//	Add custom code before closing head tag
@@ -545,15 +569,9 @@ if ($customjs == 1) {
 				//	codebeforehead hook, so consent-mode defaults injected via that hook
 				//	keep running before the gtag queue initializes (strict-CSP sites can
 				//	allow this block via hash or Joomla's core HTTP Headers plugin).
-		if($gacode != null) : ?>
-		<script async src="https://www.googletagmanager.com/gtag/js?id=<?php echo $gacode; ?>"></script>
-		<script>
-			window.dataLayer = window.dataLayer || [];
-			function gtag(){dataLayer.push(arguments);}
-			gtag('js', new Date());
-			gtag('config', '<?php echo $gacode; ?>');
-		</script>
-		<?php endif; ?>
+		//	The GA Consent setting decides whether GA loads immediately, with
+				//	Consent Mode defaults, or only after consent (see atomicGaTag()).
+		echo atomicGaTag((string) $this->params->get('gacode'), (string) $this->params->get('gaconsent', 'immediate')); ?>
 		
 	</head>
 	
@@ -586,6 +604,8 @@ $defaultBodyClass = 'site ' . $option . ' ' . $wrapper . ' view-' . $view
 		if($codeafterbody != null) : ?>
 		<?php echo $codeafterbody; // Intentional raw output: Super-Admin custom-code hook ?>
 	<?php endif; ?>
+
+	<a class="visually-hidden-focusable atomic-skip-link" href="#main-content"><?php echo Text::_('TPL_ATOMIC_SKIP_TO_MAIN_CONTENT'); ?></a>
 
 	<?php if ($this->countModules('alert', true)) : ?>
 		<div class="alertbar">
@@ -995,9 +1015,9 @@ $defaultBodyClass = 'site ' . $option . ' ' . $wrapper . ' view-' . $view
 			if($bootstrapsource == 1) : ?>
 				<script src="<?php echo $root ?>/media/vendor/bootstrap/js/bootstrap-es5.min.js"></script>
 			<?php elseif($bootstrapsource == 2) : ?>
-				<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+				<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 			<?php elseif($bootstrapsource >= 6 && $bootstrapsource <= 14) : ?>
-				<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+				<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 			<?php elseif($bootstrapsource == 3 || $bootstrapsource == 4) :
 				// Same component list the deprecated HTMLHelper::_('bootstrap.framework')
 				// enabled internally (removed in J7); the core web assets render in the

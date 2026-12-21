@@ -94,27 +94,41 @@ TPL_SHA256=$(shasum -a 256 "$TPL_ZIP" | awk '{print $1}')
 PKG_SHA256=$(shasum -a 256 "$PKG_ZIP" | awk '{print $1}')
 DOCS_DIR="$SCRIPT_DIR/docs"
 
-# Update each <update> block's <sha256> based on its <element>.
-# Template block (element=atomic) gets TPL_SHA256.
-# Package block  (element=pkg_atomic) gets PKG_SHA256.
+# Update each <update> block's <sha256> to match the ZIP its <downloadurl>
+# points at (Joomla hashes the file it downloads, whatever the <element>).
+# The template block downloads the package ZIP, so it gets PKG_SHA256.
+# Blocks whose URL names neither ZIP fall back to their <element>.
+# Only blocks whose <version> matches the package version are touched, so
+# an entry still pointing at an older release keeps its correct hash.
 for XML_FILE in "$DOCS_DIR/update.xml" "$DOCS_DIR/update-beta.xml"; do
 	if [ -f "$XML_FILE" ]; then
-		TPL_SHA="$TPL_SHA256" PKG_SHA="$PKG_SHA256" XML="$XML_FILE" python3 <<'PYEOF'
+		TPL_SHA="$TPL_SHA256" PKG_SHA="$PKG_SHA256" VERSION="$PKG_VERSION" XML="$XML_FILE" python3 <<'PYEOF'
 import os, re
 path = os.environ['XML']
 tpl_sha = os.environ['TPL_SHA']
 pkg_sha = os.environ['PKG_SHA']
+version = os.environ['VERSION']
+touched = []
 sha_for = {'atomic': tpl_sha, 'pkg_atomic': pkg_sha}
 with open(path) as f:
     content = f.read()
 def repl(match):
     block = match.group(0)
     el = re.search(r'<element>([^<]+)</element>', block)
-    if not el:
+    ver = re.search(r'<version>([^<]+)</version>', block)
+    if not el or not ver or ver.group(1).strip() != version:
         return block
-    new_sha = sha_for.get(el.group(1))
+    url = re.search(r'<downloadurl[^>]*>([^<]+)</downloadurl>', block)
+    name = url.group(1).rsplit('/', 1)[-1] if url else ''
+    if name.startswith('pkg_atomic'):
+        new_sha = pkg_sha
+    elif name.startswith('tpl_atomic'):
+        new_sha = tpl_sha
+    else:
+        new_sha = sha_for.get(el.group(1))
     if not new_sha:
         return block
+    touched.append(el.group(1))
     if re.search(r'<sha256>[^<]*</sha256>', block):
         return re.sub(r'<sha256>[^<]*</sha256>', f'<sha256>{new_sha}</sha256>', block)
     # No existing sha256 tag — insert one before <downloads>.
@@ -122,8 +136,12 @@ def repl(match):
 content = re.sub(r'<update>[\s\S]*?</update>', repl, content)
 with open(path, 'w') as f:
     f.write(content)
+name = os.path.basename(path)
+if touched:
+    print(f"  -> {name}: hash updated ({', '.join(touched)})")
+else:
+    print(f"  -> {name}: no entry for {version}, left unchanged")
 PYEOF
-		echo "  -> Updated $(basename "$XML_FILE")"
 	fi
 done
 

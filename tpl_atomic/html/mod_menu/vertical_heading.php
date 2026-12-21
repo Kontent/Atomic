@@ -71,4 +71,6 @@ if (in_array($item->id, $path)) {
     }
 }
 ?>
-<span class="<?php echo $class; ?>"<?php echo $attr; ?><?php echo $title; ?>><?php echo $linktype; ?></span>
+<?php // A heading with children is the submenu toggle, so it must be a button the keyboard can reach ?>
+<?php $tag = $item->deeper ? 'button type="button"' : 'span'; ?>
+<<?php echo $tag; ?> class="<?php echo $class; ?>"<?php echo $attr; ?><?php echo $title; ?>><?php echo $linktype; ?></<?php echo $item->deeper ? 'button' : 'span'; ?>>

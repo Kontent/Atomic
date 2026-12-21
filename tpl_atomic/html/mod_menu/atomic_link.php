@@ -11,6 +11,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Language\Text;
 use Joomla\Filter\OutputFilter;
 
 // Shared renderer for the *_url and *_component menu item partials.
@@ -77,7 +78,14 @@ if ($item->browserNav == 1) {
     if (!$atomicLinkIsComponent && $item->anchor_rel == 'nofollow') {
         $attributes['rel'] .= ' nofollow';
     }
-} elseif ($item->browserNav == 2) {
+}
+
+// Screen readers aren't told a link opens a new tab or window, so say so
+if ($item->browserNav == 1 || $item->browserNav == 2) {
+    $linktype .= '<span class="visually-hidden"> ' . Text::_($item->browserNav == 1 ? 'TPL_ATOMIC_OPENS_NEW_TAB' : 'TPL_ATOMIC_OPENS_NEW_WINDOW') . '</span>';
+}
+
+if ($item->browserNav == 2) {
     $options = 'toolbar=no,location=no,status=no,menubar=no,scrollbars=yes,resizable=yes';
 
     // URL items append the module's window_open features
@@ -94,12 +102,6 @@ if ($item->level > 1) {
     $attributes['class'] .= ' nav-link';
 }
 
-if ($item->deeper) {
-    $attributes['class'] .= ' dropdown-toggle';
-    $attributes['data-bs-toggle'] = 'dropdown';
-    $attributes['aria-expanded'] = 'false';
-    $attributes['data-bs-auto-close'] = 'outside';
-}
 
 if (in_array($item->id, $path)) {
     $attributes['class'] .= ' active';
@@ -114,3 +116,14 @@ if (in_array($item->id, $path)) {
 }
 
 echo HTMLHelper::_('link', OutputFilter::ampReplace(htmlspecialchars($item->flink, ENT_COMPAT, 'UTF-8', false)), $linktype, $attributes);
+
+// A parent item's link goes to its own page, so the submenu gets its own
+// toggle button (Bootstrap's split-dropdown pattern). Hover-open still works
+// for mouse users; keyboard and touch users open the submenu with the button.
+// data-bs-reference="parent" positions the menu under the whole item.
+if ($item->deeper) {
+    echo '<button type="button" class="atomic-subnav-toggle dropdown-toggle dropdown-toggle-split"'
+        . ' data-bs-toggle="dropdown" data-bs-auto-close="outside" data-bs-reference="parent" aria-expanded="false">'
+        . '<span class="visually-hidden">' . Text::sprintf('TPL_ATOMIC_SUBMENU_TOGGLE', htmlspecialchars((string) $item->title, ENT_QUOTES, 'UTF-8')) . '</span>'
+        . '</button>';
+}

@@ -27,7 +27,7 @@ The repository is a **multi-extension bundle**, not just a template:
 
 | Fact | Value |
 |---|---|
-| Template + package version | **5.3.0** |
+| Template + package version | **5.4.0** |
 | Sample-data plugin version | **0.8.0** |
 | `com_joomlareset` version | **1.1.0** |
 | Joomla support | **4.x, 5.x, 6.x** (update `targetplatform` regex `(4|5|6)\.`) |
@@ -51,6 +51,7 @@ Atomic Template/Atomic/                 ← repo root
 ├── README.md                    project readme (feature list; its position table lists 19 — STALE, see §6)
 ├── LICENSE                      GPL v3
 ├── build_package.sh             build script → 3 ZIPs in ZIP/
+├── tools/fetch_fonts.py         maintainer script: downloads the 10 built-in Google Fonts into tpl_atomic/media/fonts/ (not shipped)
 ├── CLAUDE.md                    this file
 │
 ├── tpl_atomic/                  THE TEMPLATE (installs to templates/atomic/)
@@ -89,8 +90,8 @@ Atomic Template/Atomic/                 ← repo root
 │
 ├── docs/
 │   ├── atomic-positions.html    visual MODULE-POSITION MAP (authoritative position reference)
-│   ├── update.xml               stable update-server feed (v5.3.0)
-│   └── update-beta.xml          beta update-server feed (v5.3.0)
+│   ├── update.xml               stable update-server feed (v5.4.0)
+│   └── update-beta.xml          beta update-server feed (v5.4.0)
 │
 ├── source/                      DESIGN MASTERS & SOCIAL PREVIEW ART (not shipped)
 │   ├── atomic_logo.ai/.psd/.png  atomic_module_positions.ai/.png  "Atomic Module Positions.zip"
@@ -131,10 +132,10 @@ Atomic Template/Atomic/                 ← repo root
 | **JOOMLA_SETTINGS** | `killgenerator`, `casspositions` (Cassiopeia compat), `feediting`, `betachannel` (custom field) |
 | **CSS_SETTINGS** (+THEMES) | `bootstrapsource`, `bootstrapcdn`, `bsfixjoomla` (atomic.css), `atomicstyles`, `customcssfile`, `bodymenu`, `bsthemes` (theme switcher), `bstheme`/`bsthemecustom`, `theme`, `usergroupdata` |
 | **JAVASCRIPT_SETTINGS** | `jqlibrary`, `jquerycdn`, `atomicjs`, `customjs` |
-| **FONT_SETTINGS** | `headerfont`/`bodyfont`, `systemFontHeader`/`Body`, `headergooglefont`/`bodygooglefont`, `headerfontname`/`bodyfontname`, `typescale` |
-| **ICON_SETTINGS** | `fontawesome`, `fontawesomecdn`, `loadbsicons`, `loadfavicons`, `maskiconcolor` |
+| **FONT_SETTINGS** | `headerfont`/`bodyfont`, `systemFontHeader`/`Body`, `headergooglefont`/`bodygooglefont`, `headerfontname`/`bodyfontname`, `fonthosting` (`google` default / `local`), `typescale`, `basefontsize` |
+| **ICON_SETTINGS** | `fontawesome`, `fontawesomecdn`, `loadbsicons` (0 off · 1 CDN · 2 self-hosted), `loadfavicons`, `maskiconcolor` |
 | **LAYOUT** (page/header/body/footer) | `fluidcontainer`, `headercolumns`, `logo`, `sitetitle`, `sitedescription`, `stickyhead`, `headerbackground`, `bootscolumns` (default `2-8-2`), `footercolumns`, `copyright`/`copyrighttxt` |
-| **FEATURE_SETTINGS** | `gacode` (GA4), `scrollreveal`, `errorsearch` |
+| **FEATURE_SETTINGS** | `gacode` (GA4), `gaconsent` (`immediate` default / `consentmode` / `wait`), `scrollreveal`, `errorsearch` |
 | **METADATA_SETTINGS** | `socialtitle`/`socialdescription`/`socialurl`, `socialthumb{google,facebook,twitter}` |
 | **CUSTOM_CODE** | `codeafterhead`, `codebeforehead`, `codeafterbody`, `codebeforebody` |
 
@@ -168,12 +169,12 @@ Body columns (`bootscolumns`, e.g. `2-8-2`) control sidebar visibility: `leftbod
 
 | Extension | Version | Manifest |
 |---|---|---|
-| Template (`tpl_atomic`) | 5.3.0 | `tpl_atomic/templateDetails.xml` |
-| Package (`pkg_atomic`) | 5.3.0 | `pkg_atomic/pkg_atomic.xml` |
+| Template (`tpl_atomic`) | 5.4.0 | `tpl_atomic/templateDetails.xml` |
+| Package (`pkg_atomic`) | 5.4.0 | `pkg_atomic/pkg_atomic.xml` |
 | Sample data plugin | 0.8.0 | `plg_sampledata_atomic/atomic.xml` |
 | Joomla Reset component | 1.1.0 | `utilities/com_joomlareset/joomlareset.xml` |
 
-**Update channels.** The template manifest registers one update server (`https://kontent.github.io/Atomic/update.xml`). Two feeds exist: **`docs/update.xml`** (stable) and **`docs/update-beta.xml`** (beta). The **`betachannel`** param (custom field `html/fields/betachannel.php`) switches which feed Joomla polls, so users can opt into pre-releases. Both feeds are currently 5.3.0 with `targetplatform (4|5|6)\.`. *(The infourl/GitHub repo is `github.com/Kontent/Atomic`; the update host is `kontent.github.io` — mind the casing.)*
+**Update channels.** The template manifest registers one update server (`https://kontent.github.io/Atomic/update.xml`). Two feeds exist: **`docs/update.xml`** (stable) and **`docs/update-beta.xml`** (beta). The **`betachannel`** param (custom field `html/fields/betachannel.php`) switches which feed Joomla polls, so users can opt into pre-releases. Both feeds are currently 5.4.0 with `targetplatform (4|5|6|7)\.`. *(The infourl/GitHub repo is `github.com/Kontent/Atomic`; the update host is `kontent.github.io` — mind the casing.)*
 
 ---
 
@@ -321,7 +322,7 @@ Error pages (403/404) are minimal but complete:
 
 Offline/maintenance mode page (~99 lines):
 
-1. **Minimal Bootstrap** (~5.3.8 CDN only, no template params respected).
+1. **Minimal Bootstrap** (Joomla's bundled `media/vendor/bootstrap` CSS, no CDN; no template params respected).
 2. **Site name/logo from global config**: `$app->get('sitename')`, `$app->get('logo')`.
 3. **Offline message** (param `display_offline_message`, modes 0=none, 1=custom message, 2=Joomla default).
 4. **Login form** (custom HTML form, not module-based):
@@ -556,7 +557,7 @@ All params stored in `#__template_styles.params` as JSON. Integer values are map
 
 | Field | Type | Default | Integer Mapping | Notes |
 |-------|------|---------|-----------------|-------|
-| `bootstrapsource` | bootstrapsource (custom) | 2 | 0=None, 1=J4 vendor, 2=CDN, 3=J5 vendor, 4=J6 vendor, 5=Custom, 6–14=Bootswatch | Custom field (bootstrapsource.php) shows only the local option matching installed Joomla version. Values: 0=None, 1=Bootstrap 5.3.0 from J4, 2=BS 5.3.8 from CDN, 3=BS 5.3.8 from J5, 4=BS 5.3.8 from J6, 5=Custom (showon field `bootstrapcdn`), 6=Bootswatch Cosmo, 7=Flatly, 8=Minty, 9=Spacelab, 10=Yeti, 11=Cyborg, 12=Darkly, 13=Slate, 14=Superhero |
+| `bootstrapsource` | bootstrapsource (custom) | 2 | 0=None, 1=J4 vendor, 2=CDN, 3=J5 vendor, 4=J6 vendor, 5=Custom, 6–14=Bootswatch | Custom field (bootstrapsource.php) shows only the local option matching installed Joomla version. Values: 0=None, 1=Bootstrap 5.4.0 from J4, 2=BS 5.3.8 from CDN, 3=BS 5.3.8 from J5, 4=BS 5.3.8 from J6, 5=Custom (showon field `bootstrapcdn`), 6=Bootswatch Cosmo, 7=Flatly, 8=Minty, 9=Spacelab, 10=Yeti, 11=Cyborg, 12=Darkly, 13=Slate, 14=Superhero |
 | `bootstrapcdn` | textarea | (empty) | N/A | Raw HTML snippet for custom Bootstrap. Shown only when `bootstrapsource:5`. |
 | `bsfixjoomla` | radio | 1 | 0=no, 1=yes | Load atomic.min.css (Joomla/Bootstrap fixes). Should remain enabled. |
 | `atomicstyles` | radio | 0 | 0=no, 1=yes | Load atomicstyles.min.css (decorative layer: glassmorphism, gradients, tokens). Fresh install defaults to 1. |
@@ -1063,12 +1064,14 @@ Handles structural incompatibilities between Bootstrap 5 and Joomla outputs. **A
 - `--glass-bg`: Glassmorphism background (light: rgba(255,255,255,0.6); dark: rgba(255,255,255,0.05)).
 - `--glass-border`: Glassmorphism border (light: rgba(255,255,255,0.75); dark: rgba(255,255,255,0.1)).
 - `--glass-blur`: Backdrop blur (12px).
-- `--glass-radius`: Border-radius for glass elements (16px).
+- `--glass-radius`: Border-radius for glass elements (16px × the radius scale).
+- `--atomic-radius-scale`: Multiplier (default 1) on every fixed corner in atomicstyles.css (8/10/12/16px, written as `calc(Npx * var(--atomic-radius-scale))`). The Design tab's Corner Radius setting sets it to radius ÷ 6, so 0px squares everything and 6px (the default) leaves it at 1. Use this pattern for any new fixed radius.
 - `--accent-primary`: Primary accent (#6063F1 indigo).
 - `--accent-secondary`: Secondary accent (#0ea5e9 sky blue).
 - `--accent-tertiary`: Tertiary accent (#0d9488 teal).
 - `--accent-warm`: Warm accent (#f59e0b amber).
 - `--accent-start/end`: Gradient stops for buttons, links, hero overlays.
+- `--accent-text`, `--accent-secondary-text`, `--accent-tertiary-text`, `--accent-warm-text`: The accents as **text** colors (links, labels, tags, link hovers). Darker in light mode (#4f46e5 / #0369a1 / #115e59 / #92400e) and lighter in dark mode (#a5b4fc / #7dd3fc / #5eead4 / #fcd34d) than the base accents, so text meets WCAG AA 4.5:1 on page, glass and tinted tag backgrounds. Use these for any `color:`; keep `--accent-primary` etc. for backgrounds and borders.
 - `--text-primary/secondary`: Text colors (light: #0f172a / rgba(15,23,42,0.55); dark: #f1f5f9 / rgba(241,245,249,0.6)).
 - `--card-shadow`: Box shadow for cards (light: 0 4px 24px rgba(15,23,42,0.06); dark: 0 8px 32px rgba(0,0,0,0.25)).
 - `--nav-hover-bg`: Navigation hover background (light: rgba(99,102,241,0.08); dark: rgba(255,255,255,0.08)).
@@ -1583,7 +1586,7 @@ Similar pattern for categories, menu items, modules, tags (each component has it
 
 - `pkg_atomic/pkg_atomic.xml` — Package manifest (type="package") bundling template + sample-data plugin; declares install order and update server URL.
 - `build_package.sh` — Bash build script; produces three ZIPs in `ZIP/` folder, auto-extracts versions from source XMLs, generates SHA-256 checksums, updates feed XMLs.
-- `docs/update.xml` — Joomla update-server feed (stable channel); declares version 5.3.0, SHA-256 checksum, and download URL for pkg_atomic and tpl_atomic.
+- `docs/update.xml` — Joomla update-server feed (stable channel); declares version 5.4.0, SHA-256 checksum, and download URL for pkg_atomic and tpl_atomic.
 - `docs/update-beta.xml` — Beta channel feed; same structure as update.xml, activated when `betachannel` param = 1 in template settings.
 - `docs/atomic-positions.html` — Interactive module-position map; visualizes 21 Atomic positions, Cassiopeia compatibility mappings (when `casspositions` = 1), and migration checklist with JS toggle for compatibility mode.
 - `tpl_atomic/utilities/htaccess.txt` — Hardened .htaccess rules (5 sections: security headers CSP/HSTS, block exploit/recon paths, block bad bots by UA, compression, browser caching); append to Joomla root .htaccess after confirming no conflicts.
@@ -1597,7 +1600,7 @@ Similar pattern for categories, menu items, modules, tags (each component has it
 **Package manifest (`pkg_atomic.xml`)**
 
 - `<extension type="package" method="upgrade">` — Container type for bundling multiple extensions.
-- `<version>5.3.0</version>` — Version synced across all three components (tpl_atomic, plg_sampledata_atomic, pkg_atomic).
+- `<version>5.4.0</version>` — Same as the template version (the plugin is versioned separately).
 - `<files folder="packages">` — References two child ZIPs to include in the package:
   - `<file type="template" client="site" id="atomic">tpl_atomic.zip</file>` — Installs to `templates/atomic/`.
   - `<file type="plugin" group="sampledata" id="atomic">plg_sampledata_atomic.zip</file>` — Installs to `plugins/sampledata/atomic/`.
@@ -1629,9 +1632,9 @@ Both use Joomla's update-server XML format:
 - `<update>` block declares single version.
 - `<element>atomic</element>` — Template identifier (matches `id` in templateDetails.xml).
 - `<type>template</type>`, `<client>0</client>` — Type and client ID (0 = site).
-- `<version>5.3.0</version>` — Current version.
+- `<version>5.4.0</version>` — Current version.
 - `<sha256>...</sha256>` — Auto-updated by build script; Joomla verifies checksum before installing.
-- `<downloads>` → `<downloadurl>` — Full-package ZIP on GitHub releases: `https://github.com/Kontent/Atomic/releases/download/v5.3/pkg_atomic_5.3.0.zip`.
+- `<downloads>` → `<downloadurl>` — Full-package ZIP on GitHub releases: `https://github.com/Kontent/Atomic/releases/download/v5.4/pkg_atomic_5.4.0.zip`.
 - `<targetplatform name="joomla" version="(4|5|6)\.">` — Regex pattern; applies to J4.x, J5.x, J6.x.
 - **Beta channel activation:** When `betachannel` param = 1 in template settings, Joomla switches update source from update.xml to update-beta.xml. Both currently show same version/URL; beta feed typically hosts pre-release versions.
 
@@ -1658,7 +1661,7 @@ The HTML map includes a JavaScript toggle to show/hide Cassiopeia positions, a m
 ### Control/data flow
 
 **Install flow:**
-1. User downloads `pkg_atomic_5.3.0.zip` from GitHub releases.
+1. User downloads `pkg_atomic_5.4.0.zip` from GitHub releases.
 2. In Joomla admin, **System > Install > Extensions**, upload package.
 3. Joomla installer extracts pkg_atomic.xml, detects two child ZIPs in `packages/` folder.
 4. Installs template first (type=template), then plugin (type=plugin, group=sampledata).
@@ -1667,7 +1670,7 @@ The HTML map includes a JavaScript toggle to show/hide Cassiopeia positions, a m
 
 **Update flow:**
 1. Joomla update check queries update server (update.xml or update-beta.xml based on `betachannel` setting).
-2. Compares remote version (5.3.0) against installed version; if newer, shows update notification.
+2. Compares remote version (5.4.0) against installed version; if newer, shows update notification.
 3. User clicks **Update**; Joomla downloads ZIP, verifies SHA-256, extracts, and replaces files.
 4. Template settings and site content remain unchanged; only extension files updated.
 
@@ -1690,7 +1693,7 @@ The HTML map includes a JavaScript toggle to show/hide Cassiopeia positions, a m
 **Package metadata** (`pkg_atomic.xml`):
 
 - `<packagename>atomic</packagename>` — Unique identifier in Joomla extensions table.
-- `<version>5.3.0</version>` — Current release version; must match template and plugin versions.
+- `<version>5.4.0</version>` — Current release version; must match template and plugin versions.
 - `<author>Ron Severdia</author>` — Author name.
 - `<license>GNU General Public License version 2 or later</license>` — GPLv2+.
 
@@ -1700,7 +1703,7 @@ The HTML map includes a JavaScript toggle to show/hide Cassiopeia positions, a m
 - Plugin: `plg_sampledata_atomic/atomic.xml` line 8
 - Package: `pkg_atomic/pkg_atomic.xml` line 5
 
-All three **must** use the same version number (5.3.0 as of 2026-03-07). Build script extracts from each manifest; if they differ, builds succeed but inconsistency can cause update confusion.
+The template and package **must** share a version number (5.4.0); `build_package.sh` stops if they differ. The sample-data plugin is versioned separately (0.8.0).
 
 ### Cross-references
 
@@ -1713,7 +1716,7 @@ All three **must** use the same version number (5.3.0 as of 2026-03-07). Build s
 
 ### Gotchas / conventions
 
-**Version synchronization:** All three XML files (template, plugin, package) must declare the same version number. Build script does not validate this; a mismatch causes update system confusion (template updates to 5.3.0, plugin stays at 0.8.0, package shows as misaligned).
+**Version synchronization:** The template and package manifests must declare the same version; `build_package.sh` checks this and stops on a mismatch. The sample-data plugin keeps its own version number.
 
 **SHA-256 auto-update:** Build script modifies `docs/update.xml` and `docs/update-beta.xml` in place using Python regex. If feed files are manually edited or checksums diverge, update system may reject ZIPs. Always regenerate checksums after rebuilding ZIPs.
 
@@ -1965,6 +1968,11 @@ All user-facing strings are translatable; key prefixes:
 - **`utilities/`** is the dev-utility directory (not part of the shipped template). Its two `README.md` files are duplicates.
 - **`com_joomlareset` is DESTRUCTIVE** — it drops all tables matching the Joomla prefix and recreates only core tables, preserving only the primary Super Admin (Super-Admin-gated `Dispatcher`, CSRF + confirmation). It is a dev/maintenance tool, **not** part of the shipped template package. Uninstall third-party extensions first (their tables are lost, files orphaned).
 - **Cassiopeia migration:** the 9 compat positions + `casspositions` param let a site swap from Joomla's default template without reassigning modules.
+- **Child templates:** `css/template.css` and `js/template.js` are found with `atomicCustomFile()` (helper.php): the active template's `templates/<name>/`, then its `media/templates/site/<name>/` (where Joomla puts a child's css/js), then Atomic's `templates/atomic/`. Atomic's own shipped assets (atomic.min.css, atomicstyles.min.css, default favicons) always use `media/templates/site/atomic/`, never `$this->template`, because a child's media folder doesn't contain them. A child's settings form is a copy of Atomic's manifest `<config>` taken when the child was created, so settings added later don't show up in existing children.
+- **Self-hosted fonts:** the `fonthosting` param ("Google Fonts (Default)" / "Self-hosted") decides where the 10 built-in Google Fonts (values 3–12) load from. `atomicFontStylesheets()` in helper.php makes the choice for index.php, component.php and error.php; self-hosted CSS lives in `media/fonts/<slug>/<slug>.css` (slug from `atomicGoogleFontMap()`), latin + latin-ext WOFF2 only, with each font's OFL.txt. A self-hosted font with missing files falls back to Google. Regenerate with `python3 tools/fetch_fonts.py` (it reads the Google URLs from helper.php, so change a font there first). Custom Google Fonts (value 1) are always remote.
+- **Privacy:** `atomicGaTag()` (helper.php) outputs GA only for a valid tag ID (`G-`/`GT-`/`AW-`/`DC-`; anything else outputs nothing) and honours `gaconsent`: *immediate*; *consentmode* (Google Consent Mode v2, storage denied until granted); *wait* (gtag.js isn't requested until consent). Consent comes from `window.atomicConsent.grant()`/`.deny()` or an `atomic:consent` CustomEvent with `detail.analytics`; Atomic ships no banner. Self-hosted Bootstrap Icons live in `media/fonts/bootstrap-icons/` (version `ATOMIC_BSICONS_VERSION` in helper.php, fetched by `tools/fetch_fonts.py`, CDN fallback if missing). The CDN copy is loaded with `ATOMIC_BSICONS_SRI`; when you change the version, `fetch_fonts.py` prints the new hash to paste in. offline.php loads Joomla's own `media/vendor/bootstrap`, so the maintenance page makes no third-party requests.
+- **Menu parents & new windows:** in the mod_menu overrides (`atomic_link.php`), a parent item's link goes to its own page and a separate `.atomic-subnav-toggle` button (Bootstrap split dropdown, `data-bs-reference="parent"`) opens its submenu; hover-open still works, and the button is hidden in the mobile offcanvas where submenus are always shown. Heading items with children render as a `<button>` so the keyboard can reach them. Links set to open in a new tab/window get visually hidden "(opens in a new tab/window)" text (`TPL_ATOMIC_OPENS_NEW_TAB`/`_WINDOW`). Parent `li`s are flex rows, so hover-open dropdowns need explicit `top: 100%` in atomic.css.
+- **Accessibility baseline:** index.php outputs a "Skip to main content" link (`.atomic-skip-link`, targets `#main-content`) right after `<body>`. atomic.css has a `prefers-reduced-motion` block that turns off smooth scroll, animations and transitions; ScrollReveal (pinned `scrollreveal@4.0.9` on jsDelivr with SRI) is replaced by a no-op for those visitors in index.php/component.php.
 
 ---
 

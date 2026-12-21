@@ -42,8 +42,6 @@ $systemFontBody   = $this->params->get('systemFontBody', '');
 
 $headerfontfamily = getGoogleFontFamily($headerfont, 'header', $headerfont == 13 ? $systemFontHeader : $headerfontname);
 $bodyfontfamily   = getGoogleFontFamily($bodyfont, 'body', $bodyfont == 13 ? $systemFontBody : $bodyfontname);
-$isheadergooglefont = isGoogleFont($headerfont);
-$isbodygooglefont   = isGoogleFont($bodyfont);
 
 $bstheme        = $this->params->get('bstheme', '');
 $bsthemecustom  = trim((string) $this->params->get('bsthemecustom', ''));
@@ -87,14 +85,19 @@ if ($code === 403) {
 
 		<?php
 		// Google Fonts
-		if ($isheadergooglefont || $isbodygooglefont) {
+		// Built-in Google Fonts: self-hosted (Font Hosting setting) or from Google
+		$fontSheets = atomicFontStylesheets([$headerfont, $bodyfont], (string) $this->params->get('fonthosting', 'google'));
+
+		foreach ($fontSheets['local'] as $href) {
+			echo '<link rel="stylesheet" href="' . $root . '/' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '">';
+		}
+
+		if ($fontSheets['google']) {
 			echo '<link rel="preconnect" href="https://fonts.googleapis.com">';
 			echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>';
-			$fontsToLoad = array_unique([$headerfont, $bodyfont]);
-			foreach ($fontsToLoad as $font) {
-				if ($font) {
-					echo getGoogleFontLink($font);
-				}
+
+			foreach ($fontSheets['google'] as $href) {
+				echo '<link href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '" rel="stylesheet">';
 			}
 		}
 		?>
@@ -103,7 +106,7 @@ if ($code === 403) {
 			if($bootstrapsource == 1 || $bootstrapsource == 3 || $bootstrapsource == 4) : ?>
 				<link rel="stylesheet" href="<?php echo $root ?>/media/vendor/bootstrap/css/bootstrap.min.css">
 			<?php elseif($bootstrapsource == 2) : ?>
-				<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+				<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 			<?php elseif($bootstrapsource == 5) : ?>
 				<?php echo $bootstrapcdn; // Intentional raw output: Super-Admin raw-HTML param ?>
 			<?php elseif($bootstrapsource == 6) : ?>
@@ -141,12 +144,20 @@ if ($code === 403) {
 
 		<?php // Atomic CSS
 			if($bsfixjoomla == 1) : ?>
-				<link rel="stylesheet" href="<?php echo $root ?>/media/templates/site/<?php echo $this->template ?>/css/atomic.min.css" type="text/css">
+				<link rel="stylesheet" href="<?php echo $root ?>/media/templates/site/atomic/css/atomic.min.css" type="text/css">
 		<?php endif; ?>
 
 		<?php // Atomic styles
 			if($atomicstyles == 1) : ?>
-				<link rel="stylesheet" href="<?php echo $root ?>/media/templates/site/<?php echo $this->template ?>/css/atomicstyles.min.css" type="text/css">
+				<link rel="stylesheet" href="<?php echo $root ?>/media/templates/site/atomic/css/atomicstyles.min.css" type="text/css">
+		<?php endif; ?>
+
+		<?php //	Design tab overrides and Base Font Size: after Bootstrap, atomicstyles.css and
+			  //	atomic.css so they win at equal specificity.
+			  //	Values are whitelisted/hex-validated in atomicBuildDesignTokens().
+		$designTokensCss = atomicBuildDesignTokens($this->params);
+		if ($designTokensCss !== '') : ?>
+		<style id="atomic-design-tokens"><?php echo $designTokensCss; ?></style>
 		<?php endif; ?>
 
 		<style>

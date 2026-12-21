@@ -25,7 +25,8 @@ $extraButtons = AuthenticationHelper::getLoginButtons('form-login');
    	 	<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta name="robots" content="noindex">
 		<title><?php echo $sitename; ?></title>
-		<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+		<?php // Joomla's own Bootstrap, so the maintenance page makes no third-party requests ?>
+		<link href="<?php echo Uri::root(true); ?>/media/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
 	</head>
 	<body class="offline">
     <div class="outer">

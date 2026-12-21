@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="template" client="site" method="upgrade">
 	<name>Atomic</name>
-	<version>5.3.0</version>
+	<version>5.4.0</version>
 	<creationDate>2009-10-10</creationDate>
 	<author>Ron Severdia</author>
 	<authorEmail>severdia@gmail.com</authorEmail>
@@ -71,7 +71,7 @@
 		<fields name="params" addfieldprefix="JFormField" addfieldpath="templates/atomic/html/fields">
 			<fieldset name="JOOMLA_SETTINGS">
 				
-				<field name="killgenerator" type="radio" class="btn-group btn-group-yesno" label="TPL_ATOMIC_KILLGENERATOR_LABEL" layout="joomla.form.field.radio.switcher" default="0" filter="integer">
+				<field name="killgenerator" type="radio" class="btn-group btn-group-yesno" label="TPL_ATOMIC_KILLGENERATOR_LABEL" description="TPL_ATOMIC_KILLGENERATOR_DESC" layout="joomla.form.field.radio.switcher" default="0" filter="integer">
 						<option value="0">TPL_ATOMIC_NO</option>
 						<option value="1">TPL_ATOMIC_YES</option>
 				</field>
@@ -99,8 +99,8 @@
 
 			<field name="bootstrapsource" type="bootstrapsource" default="2" label="TPL_ATOMIC_BOOTSTRAP_LABEL" description="TPL_ATOMIC_BOOTSTRAP_DESC" layout="joomla.form.field.list" filter="integer" />
 			<!-- Intentional Super-Admin raw-HTML injection point: echoed unescaped by design -->
-			<field name="bootstrapcdn" showon="bootstrapsource:5" type="textarea" label="TPL_ATOMIC_BOOTSTRAPCDN_LABEL" description="TPL_ATOMIC_BOOTSTRAPCDN_DESC" rows="4" columns="30" filter="raw" default="" hint="Example: &#60;link href=&#34;https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css&#34; rel=&#34;stylesheet&#34; integrity=&#34;sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH&#34; crossorigin=&#34;anonymous&#34;&#62;&#160;
-	&#60;script src=&#34;https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js&#34; integrity=&#34;sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz&#34; crossorigin=&#34;anonymous&#34;&#62;&#60;/script&#62;" />
+			<field name="bootstrapcdn" showon="bootstrapsource:5" type="textarea" label="TPL_ATOMIC_BOOTSTRAPCDN_LABEL" description="TPL_ATOMIC_BOOTSTRAPCDN_DESC" rows="4" columns="30" filter="raw" default="" hint="Example: &#60;link href=&#34;https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css&#34; rel=&#34;stylesheet&#34; integrity=&#34;sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX&#34; crossorigin=&#34;anonymous&#34;&#62;&#160;
+	&#60;script src=&#34;https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js&#34; integrity=&#34;sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu&#34; crossorigin=&#34;anonymous&#34;&#62;&#60;/script&#62;" />
 			
 			<field name="bsfixjoomla" type="radio" class="btn-group btn-group-yesno" default="1" label="TPL_ATOMIC_ATOMICCSS_LABEL" description="TPL_ATOMIC_ATOMICCSS_DESC" layout="joomla.form.field.radio.switcher" filter="integer">
 				<option value="0">TPL_ATOMIC_NO</option>
@@ -161,7 +161,52 @@
 		</fieldset>
 
 		</fieldset>
-			
+
+		<fieldset name="DESIGN_SETTINGS">
+
+		<fieldset name="DESIGN_SETTINGS_COLORS">
+
+			<field name="designprimary" type="designcolor" format="hex" default="#6063f1" label="TPL_ATOMIC_DESIGNPRIMARY_LABEL" description="TPL_ATOMIC_DESIGNPRIMARY_DESC" filter="string" />
+			<field name="designsecondary" type="designcolor" format="hex" default="#0ea5e9" label="TPL_ATOMIC_DESIGNSECONDARY_LABEL" description="TPL_ATOMIC_DESIGNSECONDARY_DESC" filter="string" />
+			<field name="designbg" type="designcolor" format="hex" default="#f8fafc" label="TPL_ATOMIC_DESIGNBG_LABEL" description="TPL_ATOMIC_DESIGNBG_DESC" filter="string" />
+
+			<field name="designprimarydark" type="designcolor" format="hex" default="#6063f1" label="TPL_ATOMIC_DESIGNPRIMARYDARK_LABEL" description="TPL_ATOMIC_DESIGNPRIMARY_DESC" filter="string" />
+			<field name="designsecondarydark" type="designcolor" format="hex" default="#0ea5e9" label="TPL_ATOMIC_DESIGNSECONDARYDARK_LABEL" description="TPL_ATOMIC_DESIGNSECONDARY_DESC" filter="string" />
+			<field name="designbgdark" type="designcolor" format="hex" default="#0f172a" label="TPL_ATOMIC_DESIGNBGDARK_LABEL" description="TPL_ATOMIC_DESIGNBG_DESC" filter="string" />
+
+			<field name="designcontrast" type="contrastcheck" label="TPL_ATOMIC_DESIGNCONTRAST_LABEL" description="TPL_ATOMIC_DESIGNCONTRAST_DESC" />
+
+		</fieldset>
+
+		<fieldset name="DESIGN_SETTINGS_SHAPE">
+
+			<field name="designradius" type="list" default="6" label="TPL_ATOMIC_DESIGNRADIUS_LABEL" description="TPL_ATOMIC_DESIGNRADIUS_DESC" filter="string">
+				<option value="0">0px</option>
+				<option value="2">2px</option>
+				<option value="4">4px</option>
+				<option value="6">TPL_ATOMIC_DESIGNRADIUS_6</option>
+				<option value="8">8px</option>
+				<option value="12">12px</option>
+				<option value="16">16px</option>
+				<option value="24">24px</option>
+			</field>
+
+			<field name="designshadow" type="list" default="soft" label="TPL_ATOMIC_DESIGNSHADOW_LABEL" description="TPL_ATOMIC_DESIGNSHADOW_DESC" filter="string">
+				<option value="none">TPL_ATOMIC_DESIGNSHADOW_NONE</option>
+				<option value="soft">TPL_ATOMIC_DESIGNSHADOW_SOFT</option>
+				<option value="strong">TPL_ATOMIC_DESIGNSHADOW_STRONG</option>
+			</field>
+
+			<field name="designdensity" type="list" default="normal" label="TPL_ATOMIC_DESIGNDENSITY_LABEL" description="TPL_ATOMIC_DESIGNDENSITY_DESC" filter="string">
+				<option value="compact">TPL_ATOMIC_DESIGNDENSITY_COMPACT</option>
+				<option value="normal">TPL_ATOMIC_DESIGNDENSITY_NORMAL</option>
+				<option value="airy">TPL_ATOMIC_DESIGNDENSITY_AIRY</option>
+			</field>
+
+		</fieldset>
+
+		</fieldset>
+
 			<fieldset name="JAVASCRIPT_SETTINGS">
 				<field name="jqlibrary" type="list" default="0" label="TPL_ATOMIC_JQUERY_LABEL" description="TPL_ATOMIC_JQUERY_DESC" filter="integer">
 					<option value="0">TPL_ATOMIC_JQUERY_DEFAULT</option>
@@ -278,12 +323,27 @@
 							
 				<field name="bodyfontname" showon="bodyfont:1" type="text" default="" label="TPL_ATOMIC_BODY_FONTNAME_LABEL" description="TPL_ATOMIC_BODY_FONTNAME_DESC" filter="string" hint="Example: Inter or &#34;Inter&#34;, sans-serif " />
 
+				<field name="fonthosting" type="list" default="google" showon="headerfont:3,4,5,6,7,8,9,10,11,12[OR]bodyfont:3,4,5,6,7,8,9,10,11,12" label="TPL_ATOMIC_FONTHOSTING_LABEL" description="TPL_ATOMIC_FONTHOSTING_DESC" filter="word">
+					<option value="google">TPL_ATOMIC_FONTHOSTING_GOOGLE</option>
+					<option value="local">TPL_ATOMIC_FONTHOSTING_LOCAL</option>
+				</field>
+
 				<field name="typescale" type="list" default="0" label="TPL_ATOMIC_TYPESCALE_LABEL" description="TPL_ATOMIC_TYPESCALE_DESC" layout="joomla.form.field.list" filter="integer">
 					<option value="0">TPL_ATOMIC_TYPESCALE_BOOTSTRAP</option>
 					<option value="1">TPL_ATOMIC_TYPESCALE_MAJOR_THIRD</option>
 					<option value="2">TPL_ATOMIC_TYPESCALE_MINOR_THIRD</option>
 					<option value="3">TPL_ATOMIC_TYPESCALE_MAJOR_SECOND</option>
 					<option value="4">TPL_ATOMIC_TYPESCALE_MINOR_SECOND</option>
+				</field>
+
+				<field name="basefontsize" type="list" default="16" label="TPL_ATOMIC_BASEFONTSIZE_LABEL" description="TPL_ATOMIC_BASEFONTSIZE_DESC" filter="string">
+					<option value="14">14px</option>
+					<option value="15">15px</option>
+					<option value="16">TPL_ATOMIC_BASEFONTSIZE_16</option>
+					<option value="17">17px</option>
+					<option value="18">18px</option>
+					<option value="19">19px</option>
+					<option value="20">20px</option>
 				</field>
 
 			</fieldset>
@@ -295,9 +355,10 @@
 				<!-- Intentional Super-Admin raw-HTML injection point: echoed unescaped by design -->
 				<field name="fontawesomecdn" showon="fontawesome:5[OR]fontawesome:4" type="textarea" filter="raw" label="TPL_ATOMIC_FONTAWESOMECDN_LABEL" description="TPL_ATOMIC_FONTAWESOMECDN_DESC" rows="4" columns="30" hint="Example: &#60;link rel=&#34;stylesheet&#34; href=&#34;https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css&#34; integrity=&#34;sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==&#34; crossorigin=&#34;anonymous&#34; referrerpolicy=&#34;no-referrer&#34; /&#62;" />
 				
-				<field name="loadbsicons" type="radio" class="btn-group btn-group-yesno" default="0" label="TPL_ATOMIC_LOADBSICONS_LABEL" description="TPL_ATOMIC_LOADBSICONS_DESC" layout="joomla.form.field.radio.switcher" filter="integer">
-					<option value="0">TPL_ATOMIC_NO</option>
-					<option value="1">TPL_ATOMIC_YES</option>
+				<field name="loadbsicons" type="list" default="0" label="TPL_ATOMIC_LOADBSICONS_LABEL" description="TPL_ATOMIC_LOADBSICONS_DESC" filter="integer">
+					<option value="0">TPL_ATOMIC_LOADBSICONS_NO</option>
+					<option value="1">TPL_ATOMIC_LOADBSICONS_CDN</option>
+					<option value="2">TPL_ATOMIC_LOADBSICONS_LOCAL</option>
 				</field>
 				
 				<field name="loadfavicons" type="list" default="0" label="TPL_ATOMIC_LOADFAVICONS_LABEL" description="TPL_ATOMIC_LOADFAVICONS_DESC" filter="integer">
@@ -306,7 +367,7 @@
 					<option value="2">TPL_ATOMIC_LOADFAVICONS_SITE</option>
 				</field>
 
-				<field name="maskiconcolor" type="color" default="#000000" label="TPL_ATOMIC_MASKICONCOLOR_LABEL" description="TPL_ATOMIC_MASKICONCOLOR_DESC" filter="string" />
+				<field name="maskiconcolor" type="designcolor" default="#000000" label="TPL_ATOMIC_MASKICONCOLOR_LABEL" description="TPL_ATOMIC_MASKICONCOLOR_DESC" filter="string" />
 
 			</fieldset>
 
@@ -346,7 +407,7 @@
 					<option value="1">TPL_ATOMIC_YES</option>
 				</field>
 
-				<field name="headerbackground" type="color" default="rgba(0, 0, 0, 0)" format="rgba" label="TPL_ATOMIC_HEADER_BACKGROUND_COLOR_LABEL" description="TPL_ATOMIC_HEADER_BACKGROUND_COLOR_DESC" filter="string" />
+				<field name="headerbackground" type="designcolor" default="rgba(0, 0, 0, 0)" format="rgba" label="TPL_ATOMIC_HEADER_BACKGROUND_COLOR_LABEL" description="TPL_ATOMIC_HEADER_BACKGROUND_COLOR_DESC" filter="string" />
 
 			</fieldset>
 
@@ -391,6 +452,12 @@
 			
 			<fieldset name="FEATURE_SETTINGS">
 				<field name="gacode"  type="text" default="" label="TPL_ATOMIC_GA_LABEL" description="TPL_ATOMIC_GA_DESC" filter="string" hint="Example: G-TAGID12345" />
+
+				<field name="gaconsent" type="list" default="immediate" showon="gacode!:" label="TPL_ATOMIC_GACONSENT_LABEL" description="TPL_ATOMIC_GACONSENT_DESC" filter="word">
+					<option value="immediate">TPL_ATOMIC_GACONSENT_IMMEDIATE</option>
+					<option value="consentmode">TPL_ATOMIC_GACONSENT_CONSENTMODE</option>
+					<option value="wait">TPL_ATOMIC_GACONSENT_WAIT</option>
+				</field>
 								
 				<field name="scrollreveal" type="radio" class="btn-group btn-group-yesno" default="0" label="TPL_ATOMIC_SCROLLREVEAL_LABEL" description="TPL_ATOMIC_SCROLLREVEAL_DESC" layout="joomla.form.field.radio.switcher" filter="integer">
 					<option value="0">TPL_ATOMIC_NO</option>

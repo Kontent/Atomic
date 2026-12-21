@@ -21,7 +21,10 @@
   --glass-bg: rgba(255, 255, 255, 0.6);
   --glass-border: rgba(255, 255, 255, 0.75);
   --glass-blur: 12px;
-  --glass-radius: 16px;
+  /* Corner radius scale: 1 at the default 6px. The Corner Radius setting
+     sets it to (radius / 6) so every fixed corner below follows it. */
+  --atomic-radius-scale: 1;
+  --glass-radius: calc(16px * var(--atomic-radius-scale));
   /* Accent palette */
   --accent-primary: #6063F1;
   --accent-secondary: #0ea5e9;
@@ -29,6 +32,13 @@
   --accent-warm: #f59e0b;
   --accent-start: #6366f1;
   --accent-end: #0ea5e9;
+  /* Accents as text (links, labels, tags, hovers): darker in light mode and
+     lighter in dark mode than the accents above, so text meets WCAG AA 4.5:1
+     on every page, glass and tinted tag background */
+  --accent-text: #4f46e5;
+  --accent-secondary-text: #0369a1;
+  --accent-tertiary-text: #115e59;
+  --accent-warm-text: #92400e;
   /* Text */
   --text-primary: #0f172a;
   --text-secondary: rgba(15, 23, 42, 0.55);
@@ -40,6 +50,10 @@
 
 /* Light mode */
 [data-bs-theme="light"] {
+  --accent-text: #4f46e5;
+  --accent-secondary-text: #0369a1;
+  --accent-tertiary-text: #115e59;
+  --accent-warm-text: #92400e;
   --page-bg-start: #f8fafc;
   --page-bg-mid: #f1f5f9;
   --page-bg-end: #f8fafc;
@@ -53,6 +67,10 @@
 
 /* Dark mode */
 [data-bs-theme="dark"] {
+  --accent-text: #a5b4fc;
+  --accent-secondary-text: #7dd3fc;
+  --accent-tertiary-text: #5eead4;
+  --accent-warm-text: #fcd34d;
   --page-bg-start: #0f172a;
   --page-bg-mid: #1e293b;
   --page-bg-end: #0f172a;
@@ -105,12 +123,12 @@ body::after {
 }
 
 a {
-  color: var(--accent-primary);
+  color: var(--accent-text);
   text-decoration: none;
   transition: color var(--transition-speed) ease;
 }
 a:hover {
-  color: var(--accent-secondary);
+  color: var(--accent-secondary-text);
 }
 
 .divider {
@@ -216,7 +234,7 @@ header::after {
   background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
   color: #fff;
   border: none;
-  border-radius: 12px;
+  border-radius: calc(12px * var(--atomic-radius-scale));
   padding: 0.6rem 1.5rem;
   font-weight: 600;
   transition: all var(--transition-speed) ease;
@@ -231,6 +249,38 @@ header::after {
   color: #fff;
 }
 
+/* Primary buttons use the Atomic accent instead of Bootstrap blue.
+   White on --accent-primary (#6063F1) is 4.6:1; outline labels use
+   --accent-text so they also pass on light and dark backgrounds. */
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--accent-primary);
+  --bs-btn-border-color: var(--accent-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: color-mix(in srgb, var(--accent-primary) 88%, #000);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--accent-primary) 88%, #000);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: color-mix(in srgb, var(--accent-primary) 80%, #000);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--accent-primary) 80%, #000);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--accent-primary);
+  --bs-btn-disabled-border-color: var(--accent-primary);
+  --bs-btn-focus-shadow-rgb: 96, 99, 241;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--accent-text);
+  --bs-btn-border-color: var(--accent-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--accent-primary);
+  --bs-btn-hover-border-color: var(--accent-primary);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: color-mix(in srgb, var(--accent-primary) 88%, #000);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--accent-primary) 88%, #000);
+  --bs-btn-disabled-color: var(--accent-text);
+  --bs-btn-disabled-border-color: var(--accent-primary);
+  --bs-btn-focus-shadow-rgb: 96, 99, 241;
+}
+
 /* Icon button (theme switcher) */
 .atomic-iconbtn {
   width: 38px;
@@ -238,7 +288,7 @@ header::after {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: calc(10px * var(--atomic-radius-scale));
   border: 0 none;
   background-color: transparent;
   color: #fff;
@@ -258,7 +308,7 @@ header::after {
   width: 1em;
   height: 1em;
   font-size: 1rem;
-  color: var(--accent-primary);
+  color: var(--accent-text);
 }
 
 /* Gradient text utility */
@@ -274,7 +324,7 @@ header::after {
   font-size: 0.7rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--accent-primary);
+  color: var(--accent-text);
   font-weight: 700;
   margin-bottom: 0.5rem;
 }
@@ -283,48 +333,48 @@ header::after {
 .tag {
   display: inline-block;
   padding: 0.25rem 0.65rem;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--atomic-radius-scale));
   font-size: 0.75rem;
   font-weight: 600;
   background: rgba(99, 102, 241, 0.15);
-  color: var(--accent-primary);
+  color: var(--accent-text);
   border: 1px solid rgba(99, 102, 241, 0.2);
 }
 .tag.blue {
   background: rgba(14, 165, 233, 0.15);
-  color: var(--accent-secondary);
+  color: var(--accent-secondary-text);
   border-color: rgba(14, 165, 233, 0.2);
 }
 .tag.teal {
   background: rgba(13, 148, 136, 0.15);
-  color: var(--accent-tertiary);
+  color: var(--accent-tertiary-text);
   border-color: rgba(13, 148, 136, 0.2);
 }
 .tag.amber {
   background: rgba(245, 158, 11, 0.15);
-  color: var(--accent-warm);
+  color: var(--accent-warm-text);
   border-color: rgba(245, 158, 11, 0.2);
 }
 
 /* Tag aliases — unique colors per tag */
 .tag.typography {
   background: rgba(14, 165, 233, 0.15);
-  color: var(--accent-secondary);
+  color: var(--accent-secondary-text);
   border-color: rgba(14, 165, 233, 0.2);
 }
 .tag.layout {
   background: rgba(13, 148, 136, 0.15);
-  color: var(--accent-tertiary);
+  color: var(--accent-tertiary-text);
   border-color: rgba(13, 148, 136, 0.2);
 }
 .tag.themes {
   background: rgba(245, 158, 11, 0.15);
-  color: var(--accent-warm);
+  color: var(--accent-warm-text);
   border-color: rgba(245, 158, 11, 0.2);
 }
 .tag.fonts {
   background: rgba(14, 165, 233, 0.15);
-  color: var(--accent-secondary);
+  color: var(--accent-secondary-text);
   border-color: rgba(14, 165, 233, 0.2);
 }
 
@@ -343,7 +393,7 @@ header::after {
   color: var(--text-secondary);
   font-weight: 600;
   font-size: 0.9rem;
-  border-radius: 12px;
+  border-radius: calc(12px * var(--atomic-radius-scale));
   padding: 0.5rem 1.1rem;
   transition: all var(--transition-speed) ease;
 }
@@ -378,7 +428,7 @@ header::after {
 .navigation .dropdown-menu .dropdown-item {
   font-size: 0.85rem;
   font-weight: 500;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--atomic-radius-scale));
   padding: 0.45rem 0.9rem;
   color: var(--text-secondary);
   transition: all var(--transition-speed) ease;
@@ -485,7 +535,7 @@ header::after {
 .feature-card .feature-icon {
   width: 56px;
   height: 56px;
-  border-radius: 16px;
+  border-radius: calc(16px * var(--atomic-radius-scale));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -542,7 +592,7 @@ header::after {
 .container-sidebar-right .card .nav-link {
   padding: 0.45rem 0.75rem;
   color: var(--text-secondary);
-  border-radius: 8px;
+  border-radius: calc(8px * var(--atomic-radius-scale));
   font-size: 0.875rem;
   font-weight: 500;
   transition: all var(--transition-speed) ease;
@@ -581,7 +631,7 @@ header::after {
 .container-sidebar-left .nav.menu.vertical .nav-link {
   padding: 0.45rem 0.75rem;
   color: var(--text-secondary);
-  border-radius: 8px;
+  border-radius: calc(8px * var(--atomic-radius-scale));
   font-size: 0.875rem;
   font-weight: 500;
   transition: all var(--transition-speed) ease;
@@ -605,7 +655,7 @@ header::after {
   margin-bottom: 0.75rem;
 }
 .mod-login .input-group {
-  border-radius: 8px;
+  border-radius: calc(8px * var(--atomic-radius-scale));
   overflow: hidden;
 }
 .mod-login .input-group .form-control {
@@ -625,7 +675,7 @@ header::after {
 .mod-login .btn-primary {
   background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
   border: none;
-  border-radius: 12px;
+  border-radius: calc(12px * var(--atomic-radius-scale));
   font-size: 0.875rem;
   font-weight: 600;
   color: #fff;
@@ -639,7 +689,7 @@ header::after {
   background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
   border: none;
   color: #fff;
-  border-radius: 12px;
+  border-radius: calc(12px * var(--atomic-radius-scale));
   font-size: 0.875rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
@@ -682,10 +732,10 @@ header::after {
 }
 .mod-login__options a {
   font-size: 0.8rem;
-  color: var(--accent-primary);
+  color: var(--accent-text);
 }
 .mod-login__options a:hover {
-  color: var(--accent-secondary);
+  color: var(--accent-secondary-text);
 }
 
 /* ============================================================
@@ -715,11 +765,11 @@ footer ul li {
 }
 footer ul li a {
   font-size: 0.875rem;
-  color: var(--accent-primary);
+  color: var(--accent-text);
   transition: color var(--transition-speed) ease;
 }
 footer ul li a:hover {
-  color: var(--accent-secondary);
+  color: var(--accent-secondary-text);
 }
 /* Footer column gutters */
 footer .row > [class*="col"] {
@@ -743,7 +793,7 @@ footer .row > [class*="col"] {
 .com-content-category-blog .badge,
 .blog .badge {
   font-weight: 600;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--atomic-radius-scale));
   padding: 0.25rem 0.65rem;
   font-size: 0.75rem;
   border: 1px solid transparent;
@@ -754,18 +804,18 @@ footer .row > [class*="col"] {
 .tags .btn-info {
   display: inline-block;
   padding: 0.25rem 0.65rem;
-  border-radius: 8px;
+  border-radius: calc(8px * var(--atomic-radius-scale));
   font-size: 0.75rem;
   font-weight: 600;
   background: rgba(99, 102, 241, 0.15);
-  color: var(--accent-primary);
+  color: var(--accent-text);
   border: 1px solid rgba(99, 102, 241, 0.2);
   transition: all var(--transition-speed) ease;
 }
 .tags a.btn:hover,
 .tags .btn-info:hover {
   background: rgba(99, 102, 241, 0.25);
-  color: var(--accent-primary);
+  color: var(--accent-text);
 }
 
 /* Hide article info term labels */
@@ -815,7 +865,7 @@ footer .row > [class*="col"] {
   color: var(--text-primary);
 }
 .atomic-cards .atomic-card .card-title a:hover {
-  color: var(--accent-primary);
+  color: var(--accent-text);
 }
 .atomic-cards .atomic-card-intro {
   color: var(--text-secondary);
@@ -860,7 +910,7 @@ footer .row > [class*="col"] {
   color: var(--text-primary);
 }
 .atomic-articles-list-title:hover {
-  color: var(--accent-primary);
+  color: var(--accent-text);
 }
 .atomic-articles-list-date {
   color: var(--text-secondary);

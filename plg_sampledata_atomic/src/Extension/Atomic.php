@@ -297,6 +297,7 @@ final class Atomic extends CMSPlugin
             // before the plain #__menu_types insert, so the implicit-commit point stays as early as possible.
             $catid    = $this->ensureSampleCategory();
             $menuType = $this->ensureMenuType();
+            $before   = $this->countMenuItems($menuType);
 
             $gettingId  = $this->getArticleIdByAlias('getting-started');
             $featuresId = $this->getArticleIdByAlias('explore-atomic-features');
@@ -358,6 +359,8 @@ final class Atomic extends CMSPlugin
                 }
             }
 
+            $created = $this->countMenuItems($menuType) > $before;
+
             $db->transactionCommit();
             $transactionStarted = false;
 
@@ -365,7 +368,7 @@ final class Atomic extends CMSPlugin
 
             return [
                 'success' => true,
-                'message' => Text::_('PLG_SAMPLEDATA_ATOMIC_STEP3_SUCCESS'),
+                'message' => Text::_($created ? 'PLG_SAMPLEDATA_ATOMIC_STEP3_SUCCESS' : 'PLG_SAMPLEDATA_ATOMIC_STEP3_ALREADY_INSTALLED'),
             ];
         } catch (\Throwable $e) {
             if ($transactionStarted) {
@@ -418,6 +421,7 @@ final class Atomic extends CMSPlugin
             $transactionStarted = true;
 
             $menuType = $this->ensureMenuType();
+            $before   = $this->countSampleModules();
 
             // Top Menu
             if (!$this->moduleExists('topmenu', 'mod_menu', 'Atomic Top Menu')) {
@@ -469,6 +473,8 @@ final class Atomic extends CMSPlugin
                 $this->createSidebarMenuModule('Atomic Sidebar Nav', 'leftbody', $menuType, 1, 9);
             }
 
+            $created = $this->countSampleModules() > $before;
+
             $db->transactionCommit();
             $transactionStarted = false;
 
@@ -476,7 +482,7 @@ final class Atomic extends CMSPlugin
 
             return [
                 'success' => true,
-                'message' => Text::_('PLG_SAMPLEDATA_ATOMIC_STEP4_SUCCESS'),
+                'message' => Text::_($created ? 'PLG_SAMPLEDATA_ATOMIC_STEP4_SUCCESS' : 'PLG_SAMPLEDATA_ATOMIC_STEP4_ALREADY_INSTALLED'),
             ];
         } catch (\Throwable $e) {
             if ($transactionStarted) {
@@ -528,11 +534,20 @@ final class Atomic extends CMSPlugin
             $db->transactionStart();
             $transactionStarted = true;
 
+            // Internal links for the sample modules. Joomla can't route an article by alias
+            // alone (that 404s), so link to the menu items step 3 created, or to the article id.
+            $menuType      = $this->ensureMenuType();
+            $linkGetting   = $this->sampleLink($menuType, 'getting-started', 'getting-started');
+            $linkFeatures  = $this->sampleLink($menuType, 'features', 'explore-atomic-features');
+            $linkStyle     = $this->sampleLink($menuType, 'style-guide', 'style-guide');
+            $linkHome      = $this->sampleLink($menuType, 'home', '');
+            $before        = $this->countSampleModules();
+
             // --- Alert ---
             $alertHtml = '<div class="col-auto d-flex align-items-center justify-content-center gap-2">'
                 . '<i class="fa-solid fa-rocket" aria-hidden="true"></i>'
                 . ' Welcome to Atomic &mdash; a minimal Joomla template with 50+ settings.'
-                . ' <a href="index.php?option=com_content&amp;view=article&amp;alias=getting-started" class="ms-1">Get started <i class="fa-solid fa-arrow-right fa-xs"></i></a>'
+                . ' <a href="' . $linkGetting . '" class="ms-1">Get started <i class="fa-solid fa-arrow-right fa-xs"></i></a>'
                 . '</div>';
 
             $this->createCustomModule('Atomic Alert', 'alert', 1, 0, $alertHtml);
@@ -544,8 +559,8 @@ final class Atomic extends CMSPlugin
                 . '<h2>A clean foundation<br>for <span class="gradient-text">any site</span>.</h2>'
                 . '<p class="lead">50+ settings, Google Fonts, Bootswatch themes, light/dark mode, and flexible layouts &mdash; all from one minimal template.</p>'
                 . '<div class="d-flex gap-3 mt-4 flex-wrap">'
-                . '<a class="btn btn-accent" href="index.php?option=com_content&amp;view=article&amp;alias=getting-started"><i class="fa-solid fa-rocket me-2"></i>Get Started</a>'
-                . '<a class="btn btn-glass" href="index.php?option=com_content&amp;view=article&amp;alias=explore-atomic-features"><i class="fa-solid fa-compass me-2"></i>Explore Features</a>'
+                . '<a class="btn btn-accent" href="' . $linkGetting . '"><i class="fa-solid fa-rocket me-2"></i>Get Started</a>'
+                . '<a class="btn btn-glass" href="' . $linkFeatures . '"><i class="fa-solid fa-compass me-2"></i>Explore Features</a>'
                 . '</div>'
                 . '<div class="hero-stats">'
                 . '<div class="hero-stat"><div class="stat-number">50+</div><div class="stat-label">Settings</div></div>'
@@ -564,7 +579,7 @@ final class Atomic extends CMSPlugin
                 . '<div class="section-label"><i class="fa-solid fa-fw fa-star me-1"></i> Featured</div>'
                 . '<div style="color:var(--text-secondary)">Welcome to your new Joomla site &mdash; this is the <code>abovebody</code> position.</div>'
                 . '</div>'
-                . '<a class="btn btn-accent btn-sm" href="index.php?option=com_content">Browse articles</a>'
+                . '<a class="btn btn-accent btn-sm" href="' . $linkHome . '">Browse articles</a>'
                 . '</div>';
 
             $this->createCustomModule('Atomic Featured', 'abovebody', 5, 0, $featuredHtml);
@@ -602,7 +617,7 @@ final class Atomic extends CMSPlugin
                 . '<div class="fw-semibold" style="color:var(--text-primary)">Ready to build?</div>'
                 . '<div class="small" style="color:var(--text-secondary)">This is the <code>belowbody</code> position, below the main content area.</div>'
                 . '</div>'
-                . '<a class="btn btn-accent btn-sm" href="index.php?option=com_content&amp;view=article&amp;alias=getting-started">Getting Started Guide</a>'
+                . '<a class="btn btn-accent btn-sm" href="' . $linkGetting . '">Getting Started Guide</a>'
                 . '</div>';
 
             $this->createCustomModule('Atomic Next Step', 'belowbody', 11, 0, $nextStepHtml);
@@ -634,12 +649,14 @@ final class Atomic extends CMSPlugin
             // --- Footer Right ---
             $footerRightHtml = '<h6>About</h6>'
                 . '<ul>'
-                . '<li><a href="index.php?option=com_content&amp;view=article&amp;alias=explore-atomic-features">Features</a></li>'
-                . '<li><a href="index.php?option=com_content&amp;view=article&amp;alias=style-guide">Style Guide</a></li>'
-                . '<li><a href="index.php?option=com_content&amp;view=article&amp;alias=getting-started">Getting Started</a></li>'
+                . '<li><a href="' . $linkFeatures . '">Features</a></li>'
+                . '<li><a href="' . $linkStyle . '">Style Guide</a></li>'
+                . '<li><a href="' . $linkGetting . '">Getting Started</a></li>'
                 . '</ul>';
 
             $this->createCustomModule('Atomic Footer Right', 'footer-right', 14, 0, $footerRightHtml);
+
+            $created = $this->countSampleModules() > $before;
 
             $db->transactionCommit();
             $transactionStarted = false;
@@ -648,7 +665,7 @@ final class Atomic extends CMSPlugin
 
             return [
                 'success' => true,
-                'message' => Text::_('PLG_SAMPLEDATA_ATOMIC_STEP5_SUCCESS'),
+                'message' => Text::_($created ? 'PLG_SAMPLEDATA_ATOMIC_STEP5_SUCCESS' : 'PLG_SAMPLEDATA_ATOMIC_STEP5_UPDATED'),
             ];
         } catch (\Throwable $e) {
             if ($transactionStarted) {
@@ -756,6 +773,63 @@ final class Atomic extends CMSPlugin
     // ==================================================================
     // Helper methods
     // ==================================================================
+
+    /**
+     * Builds an internal link for sample module HTML: the menu item if one exists (clean SEF
+     * URL), else the article by id, else the home page. Already HTML-escaped (&amp;).
+     */
+    private function sampleLink(string $menuType, string $menuAlias, string $articleAlias): string
+    {
+        $itemId = $this->getMenuItemIdByAlias($menuType, $menuAlias);
+
+        if ($itemId > 0) {
+            return 'index.php?Itemid=' . $itemId;
+        }
+
+        $articleId = $articleAlias !== '' ? $this->getArticleIdByAlias($articleAlias) : 0;
+
+        if ($articleId > 0) {
+            return 'index.php?option=com_content&amp;view=article&amp;id=' . $articleId;
+        }
+
+        return 'index.php';
+    }
+
+    /**
+     * Number of menu items in a menu (trashed excluded), so a step can tell
+     * whether it created anything or found everything already in place.
+     */
+    private function countMenuItems(string $menuType): int
+    {
+        $db    = $this->getDatabase();
+        $query = $db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__menu'))
+            ->where($db->quoteName('menutype') . ' = :menutype')
+            ->where($db->quoteName('client_id') . ' = 0')
+            ->where($db->quoteName('published') . ' >= 0')
+            ->bind(':menutype', $menuType);
+
+        return (int) $db->setQuery($query)->loadResult();
+    }
+
+    /**
+     * Number of site modules made by this plugin (all titled "Atomic …").
+     */
+    private function countSampleModules(): int
+    {
+        $db    = $this->getDatabase();
+        $like  = 'Atomic %';
+        $query = $db->getQuery(true)
+            ->select('COUNT(*)')
+            ->from($db->quoteName('#__modules'))
+            ->where($db->quoteName('client_id') . ' = 0')
+            ->where($db->quoteName('published') . ' >= 0')
+            ->where($db->quoteName('title') . ' LIKE :title')
+            ->bind(':title', $like);
+
+        return (int) $db->setQuery($query)->loadResult();
+    }
 
     private function cleanBuffers(int $level): void
     {

@@ -16,6 +16,31 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Skip link: hidden until focused with the keyboard (Bootstrap's
+   .visually-hidden-focusable hides it), then shown top-left above the header */
+.atomic-skip-link:focus,
+.atomic-skip-link:focus-visible {
+  position: fixed !important;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1090;
+  width: auto !important;
+  height: auto !important;
+  padding: 0.5rem 1rem !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  white-space: nowrap;
+  color: var(--bs-link-color, #0d6efd);
+  background: var(--bs-body-bg, #fff);
+  border: 2px solid currentColor;
+  border-radius: var(--bs-border-radius, 0.375rem);
+  box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.2);
+  font-weight: 600;
+  text-decoration: none;
+}
+
 :where(p:last-of-type) {
   margin-bottom: 0 !important;
 }
@@ -246,13 +271,52 @@ button svg {
 .nav :not(.btn-check)+.btn:active {
   border-color: transparent;
 }
+/* Parent items: link + separate submenu toggle button (see mod_menu/atomic_link.php) */
+.menu .nav-item.parent,
+.menu .dropdown-menu .dropend.parent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.menu .nav-item.parent > .nav-link,
+.menu .nav-item.parent > .dropdown-item,
+.menu .dropend.parent > .dropdown-item {
+  flex: 1 1 auto;
+  width: auto;
+}
+.atomic-subnav-toggle {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0.25rem 0.4rem;
+  margin-left: -0.6rem; /* tuck the caret in next to the link text */
+  line-height: 1;
+  border-radius: 0.25rem;
+}
+.atomic-subnav-toggle::after {
+  margin-left: 0;
+}
+.atomic-subnav-toggle:hover,
+.atomic-subnav-toggle[aria-expanded="true"] {
+  background: rgba(var(--bs-emphasis-color-rgb), 0.08);
+}
+/* The mobile menu always shows submenus, so it doesn't need the toggle */
+.mobilemenu-offcanvas .atomic-subnav-toggle {
+  display: none;
+}
+.mobilemenu-offcanvas .nav .dropdown-menu {
+  flex-basis: 100%;
+}
 /* Hover-open dropdowns for horizontal menus */
 .menu .nav-item {
   position: relative;
 }
 .menu:not(.vertical) > .nav-item.parent:hover > .dropdown-menu,
-.menu:not(.vertical) > .nav-item.dropdown:hover > .dropdown-menu {
+.menu:not(.vertical) > .nav-item.dropdown:hover > .dropdown-menu,
+.menu.nav-tabs > .btn-group.parent:hover > .dropdown-menu {
   display: block;
+  top: 100%; /* parent items are flex rows, so place the menu explicitly */
+  left: 0;
 }
 /* Hover-open dropdowns for vertical menus (fly-out right) */
 .menu.vertical > .nav-item.parent:hover > .dropdown-menu,
@@ -261,9 +325,21 @@ button svg {
   left: 100%;
   top: 0;
 }
+/* Invisible margin around dropdown menus so moving the pointer across the
+   gap between an item and its menu doesn't drop the hover and close it */
+.menu .dropdown-menu::before {
+  content: "";
+  position: absolute;
+  inset: -0.5rem;
+  z-index: -1;
+}
+.mobilemenu-offcanvas .dropdown-menu::before {
+  display: none;
+}
 /* Nested dropdown (sub-sub-menu) */
 .menu .dropdown-menu .nav-item.parent:hover > .dropdown-menu,
-.menu .dropdown-menu .nav-item.dropdown:hover > .dropdown-menu {
+.menu .dropdown-menu .nav-item.dropdown:hover > .dropdown-menu,
+.menu .dropdown-menu .dropend.parent:hover > .dropdown-menu {
   display: block;
   left: 100%;
   top: 0;
@@ -426,5 +502,28 @@ footer ul {
   .navigation .nav {
     display: flex;
     flex-wrap: wrap;
+  }
+}
+
+/* ============================================================
+   Reduced motion
+   Visitors who ask their OS for less motion get no smooth scrolling,
+   animations or transitions (theme crossfades, hover lifts, dropdown fades).
+   ScrollReveal is switched off for them in index.php/component.php.
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
   }
 }
