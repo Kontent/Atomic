@@ -37,6 +37,7 @@ class AtomicInstallerScript
 
 		// Sync beta update channel with template setting
 		$this->setBetaChannel();
+		$this->resyncBetaChannelAfterInstall();
 
 		// Auto-set Bootstrap source to match the installed Joomla version
 		$this->setBootstrapDefault($route);
@@ -86,6 +87,36 @@ class AtomicInstallerScript
 			Factory::getApplication()->enqueueMessage($message, 'warning');
 		} catch (\Throwable $e) {
 			// No application available — nothing more we can do
+		}
+	}
+
+	/**
+	 * After this script runs, Joomla's extension plugin resets the update site
+	 * to the manifest's URL (onExtensionAfterUpdate/AfterInstall, once for the
+	 * template and again for the package), which would undo the beta channel.
+	 * Re-apply the channel after it for the rest of this request.
+	 */
+	private function resyncBetaChannelAfterInstall(): void
+	{
+		static $registered = false;
+
+		if ($registered) {
+			return;
+		}
+
+		$registered = true;
+
+		try {
+			$dispatcher = Factory::getApplication()->getDispatcher();
+			$listener   = function () {
+				$this->setBetaChannel();
+			};
+
+			foreach (['onExtensionAfterInstall', 'onExtensionAfterUpdate'] as $event) {
+				$dispatcher->addListener($event, $listener, \Joomla\Event\Priority::MIN);
+			}
+		} catch (\Throwable $e) {
+			// Non-critical: the settings form re-syncs the channel when opened
 		}
 	}
 
