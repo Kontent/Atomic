@@ -275,7 +275,7 @@ button svg {
 .menu .nav-item.parent,
 .menu .dropdown-menu .dropend.parent {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap; /* long titles wrap their text, not the toggle */
   align-items: center;
 }
 .menu .nav-item.parent > .nav-link,
@@ -285,6 +285,7 @@ button svg {
   width: auto;
 }
 .atomic-subnav-toggle {
+  flex: 0 0 auto;
   border: 0;
   background: transparent;
   color: inherit;
@@ -300,12 +301,26 @@ button svg {
 .atomic-subnav-toggle[aria-expanded="true"] {
   background: rgba(var(--bs-emphasis-color-rgb), 0.08);
 }
-/* The mobile menu always shows submenus, so it doesn't need the toggle */
+/* The mobile menu always shows submenus (below the link, so the row wraps)
+   and doesn't need the toggle */
+.mobilemenu-offcanvas .menu .nav-item.parent,
+.mobilemenu-offcanvas .menu .dropdown-menu .dropend.parent {
+  flex-wrap: wrap;
+}
 .mobilemenu-offcanvas .atomic-subnav-toggle {
   display: none;
 }
 .mobilemenu-offcanvas .nav .dropdown-menu {
   flex-basis: 100%;
+}
+/* Vertical menus: keep every row full width. In a column that may wrap (Bootstrap's
+   .nav), Safari sizes a row to its text before stretching it and can leave it that
+   way when a submenu opens, which moves the toggle and the submenu. */
+.menu.vertical {
+  flex-wrap: nowrap;
+}
+.menu.vertical > .nav-item {
+  width: 100%;
 }
 /* Hover-open dropdowns for horizontal menus */
 .menu .nav-item {

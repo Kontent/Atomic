@@ -332,8 +332,9 @@ if ($customjs == 1) {
 		$socialthumbtwitter = $this->params->get('socialthumbtwitter', '');
 		
 		// Get Joomla’s dynamic page title and meta description
-		$pageTitle       = htmlspecialchars((string) $this->title, ENT_QUOTES, 'UTF-8');
-		$metaDescription = htmlspecialchars((string) $this->description, ENT_QUOTES, 'UTF-8');
+		// double_encode=false: some extensions pass text that is already escaped (would show as &quot;)
+		$pageTitle       = htmlspecialchars((string) $this->title, ENT_QUOTES, 'UTF-8', false);
+		$metaDescription = htmlspecialchars((string) $this->description, ENT_QUOTES, 'UTF-8', false);
 
 		// Get the full current page URL
 		$currentPageURL = htmlspecialchars((string) Uri::getInstance()->toString(), ENT_QUOTES, 'UTF-8');
